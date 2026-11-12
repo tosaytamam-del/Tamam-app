@@ -16,6 +16,18 @@ const BoxDecoration fabricBackground = BoxDecoration(
   ),
 );
 
+const BoxDecoration navyBackground = BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      Color(0xFF050E24),
+      Color(0xFF0B1B3A),
+      Color(0xFF14284F),
+    ],
+  ),
+);
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -74,6 +86,7 @@ class StartPage extends StatelessWidget {
     );
   }
 }
+
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
 
@@ -86,18 +99,26 @@ class _MainPageState extends State<MainPage> {
 
   final List<String> titles = ['Account', 'Tamam Pay', 'Order', 'Home'];
 
-      Widget buildHome() {
-    final List<String> circleLabels = [
-      'الخدمات الحرفية والمهنية العامة',
-      'القطاع الطبي والصحي',
-      'القطاع القانوني والقضائي',
-      'القطاع الهندسي والفني والاستشاري',
-      'القطاع المحاسبة والمالية والأعمال',
-      'القطاع الإبداعي والإعلامي والفني',
-    ];
+  final List<String> circleLabels = [
+    'الخدمات الحرفية والمهنية العامة',
+    'القطاع الطبي والصحي',
+    'القطاع القانوني والقضائي',
+    'القطاع الهندسي والفني والاستشاري',
+    'القطاع المحاسبة والمالية والأعمال',
+    'القطاع الإبداعي والإعلامي والفني',
+  ];
 
-    Widget buildCircle(int index) {
-      return Expanded(
+  Widget buildCircle(int index) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => SectorPage(title: circleLabels[index]),
+            ),
+          );
+        },
         child: Column(
           children: [
             Container(
@@ -120,9 +141,11 @@ class _MainPageState extends State<MainPage> {
             ),
           ],
         ),
-      );
-    }
+      ),
+    );
+  }
 
+  Widget buildHome() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -250,19 +273,7 @@ class _MainPageState extends State<MainPage> {
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: selectedIndex == 3
-              ? const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF050E24),
-                      Color(0xFF0B1B3A),
-                      Color(0xFF14284F),
-                    ],
-                  ),
-                )
-              : fabricBackground,
+          decoration: selectedIndex == 3 ? navyBackground : fabricBackground,
           child: selectedIndex == 3
               ? buildHome()
               : Center(
@@ -305,3 +316,47 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
+}
+
+class SectorPage extends StatelessWidget {
+  final String title;
+
+  const SectorPage({super.key, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            title,
+            style: const TextStyle(color: Colors.white, fontSize: 16),
+          ),
+          centerTitle: true,
+          backgroundColor: darkBlue,
+          iconTheme: const IconThemeData(color: Colors.white),
+        ),
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: navyBackground,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
