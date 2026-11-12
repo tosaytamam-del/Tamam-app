@@ -86,7 +86,14 @@ class _MainPageState extends State<MainPage> {
 
   final List<String> titles = ['Account', 'Tamam Pay', 'Order', 'Home'];
 
-  Widget buildHome() {
+    Widget buildHome() {
+    final List<String> circleLabels = [
+      'الخدمات الحرفية والمهنية العامة',
+      '',
+      '',
+      '',
+    ];
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -108,25 +115,69 @@ class _MainPageState extends State<MainPage> {
           Row(
             children: List.generate(4, (index) {
               return Expanded(
-                child: Container(
-                  height: 80,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.85),
-                    borderRadius: BorderRadius.circular(14),
+                child: Center(
+                  child: Container(
+                    width: 78,
+                    height: 78,
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.85),
+                    ),
+                    child: Center(
+                      child: Text(
+                        circleLabels[index],
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: darkBlue,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               );
             }),
           ),
-          const SizedBox(height: 30),
-          const CircleAvatar(
-            radius: 50,
-            backgroundColor: Colors.white,
-            child: Icon(Icons.person, size: 50, color: darkBlue),
-          ),
         ],
       ),
+    );
+  }
+
+  PreferredSizeWidget buildAppBar() {
+    if (selectedIndex == 3) {
+      return AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        title: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            children: const [
+              Icon(Icons.lightbulb, color: Color(0xFF2E9CCA), size: 32),
+              SizedBox(width: 8),
+              Text(
+                'تمام',
+                style: TextStyle(
+                  color: darkBlue,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+        centerTitle: false,
+      );
+    }
+    return AppBar(
+      title: Text(
+        titles[selectedIndex],
+        style: const TextStyle(color: Colors.white),
+      ),
+      centerTitle: true,
+      backgroundColor: darkBlue,
     );
   }
 
@@ -135,14 +186,7 @@ class _MainPageState extends State<MainPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            titles[selectedIndex],
-            style: const TextStyle(color: Colors.white),
-          ),
-          centerTitle: true,
-          backgroundColor: darkBlue,
-        ),
+        appBar: buildAppBar(),
         body: Container(
           width: double.infinity,
           height: double.infinity,
