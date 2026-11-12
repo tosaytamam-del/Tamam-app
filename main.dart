@@ -86,13 +86,42 @@ class _MainPageState extends State<MainPage> {
 
   final List<String> titles = ['Account', 'Tamam Pay', 'Order', 'Home'];
 
-    Widget buildHome() {
+      Widget buildHome() {
     final List<String> circleLabels = [
       'الخدمات الحرفية والمهنية العامة',
-      '',
-      '',
-      '',
+      'القطاع الطبي والصحي',
+      'القطاع القانوني والقضائي',
+      'القطاع الهندسي والفني والاستشاري',
+      'القطاع المحاسبة والمالية والأعمال',
+      'القطاع الإبداعي والإعلامي والفني',
     ];
+
+    Widget buildCircle(int index) {
+      return Expanded(
+        child: Column(
+          children: [
+            Container(
+              width: 78,
+              height: 78,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.85),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              circleLabels[index],
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -153,34 +182,23 @@ class _MainPageState extends State<MainPage> {
               ),
             ),
           ),
+          const SizedBox(height: 28),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              buildCircle(0),
+              buildCircle(1),
+              buildCircle(2),
+            ],
+          ),
           const SizedBox(height: 24),
           Row(
-            children: List.generate(4, (index) {
-              return Expanded(
-                child: Center(
-                  child: Container(
-                    width: 78,
-                    height: 78,
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.85),
-                    ),
-                    child: Center(
-                      child: Text(
-                        circleLabels[index],
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: darkBlue,
-                          fontSize: 9,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              buildCircle(3),
+              buildCircle(4),
+              buildCircle(5),
+            ],
           ),
         ],
       ),
@@ -287,4 +305,3 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
-}
