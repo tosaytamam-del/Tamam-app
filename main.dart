@@ -98,20 +98,62 @@ class _MainPageState extends State<MainPage> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          TextField(
-            decoration: InputDecoration(
-              hintText: 'Search',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(vertical: 0),
-              border: OutlineInputBorder(
+          const SizedBox(height: 8),
+          const Text(
+            'تمّام',
+            style: TextStyle(
+              color: Color(0xFF2F6FD0),
+              fontSize: 40,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Container(
+              height: 56,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(30),
-                borderSide: BorderSide.none,
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.search),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'What service?',
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEDEDED),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      children: const [
+                        Icon(Icons.calendar_today, size: 16),
+                        SizedBox(width: 6),
+                        Text(
+                          'Later',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           Row(
             children: List.generate(4, (index) {
               return Expanded(
@@ -190,7 +232,19 @@ class _MainPageState extends State<MainPage> {
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: fabricBackground,
+          decoration: selectedIndex == 3
+              ? const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFF050E24),
+                      Color(0xFF0B1B3A),
+                      Color(0xFF14284F),
+                    ],
+                  ),
+                )
+              : fabricBackground,
           child: selectedIndex == 3
               ? buildHome()
               : Center(
