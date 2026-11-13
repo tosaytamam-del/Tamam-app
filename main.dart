@@ -86,7 +86,6 @@ class StartPage extends StatelessWidget {
     );
   }
 }
-
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
 
@@ -264,11 +263,85 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
+  Widget buildFloatingBar() {
+    const List<IconData> icons = [
+      Icons.person,
+      Icons.account_balance_wallet,
+      Icons.shopping_bag,
+      Icons.home,
+    ];
+    const List<String> labels = ['Account', 'Tamam Pay', 'Order', 'Home'];
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        child: Container(
+          height: 64,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: darkBlue,
+            borderRadius: BorderRadius.circular(40),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black26,
+                blurRadius: 10,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: List.generate(4, (i) {
+              final bool selected = selectedIndex == i;
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () => setState(() => selectedIndex = i),
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? const Color(0xFF24407A)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          icons[i],
+                          size: 22,
+                          color: selected ? Colors.white : Colors.white54,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          labels[i],
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight:
+                                selected ? FontWeight.bold : FontWeight.normal,
+                            color: selected ? Colors.white : Colors.white54,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
+        extendBody: true,
         appBar: buildAppBar(),
         body: Container(
           width: double.infinity,
@@ -287,37 +360,11 @@ class _MainPageState extends State<MainPage> {
                   ),
                 ),
         ),
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: selectedIndex,
-          onTap: (i) => setState(() => selectedIndex = i),
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: darkBlue,
-          selectedItemColor: Colors.white,
-          unselectedItemColor: Colors.white54,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person),
-              label: 'Account',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.account_balance_wallet),
-              label: 'Tamam Pay',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_bag),
-              label: 'Order',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: 'Home',
-            ),
-          ],
-        ),
+        bottomNavigationBar: buildFloatingBar(),
       ),
     );
   }
 }
-
 class SectorPage extends StatelessWidget {
   final String title;
 
