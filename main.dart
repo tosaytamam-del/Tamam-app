@@ -365,19 +365,123 @@ class _MainPageState extends State<MainPage> {
     );
   }
 }
-class SectorPage extends StatelessWidget {
+class SectorPage extends StatefulWidget {
   final String title;
 
   const SectorPage({super.key, required this.title});
 
   @override
+  State<SectorPage> createState() => _SectorPageState();
+}
+
+class _SectorPageState extends State<SectorPage> {
+  bool constructionOpen = false;
+
+  static const List<String> craftSectors = [
+    'قطاع التشييد والبناء والتشطيبات المعمارية',
+    'قطاع التركيبات والصيانة الكهروميكانيكية',
+    'الحرف اليدوية الدقيقة والصناعات التراثية',
+    'قطاع صيانة وسائل النقل والمركبات',
+    'الخدمات الشخصية والمهنية الميدانية',
+  ];
+
+  static const List<String> constructionSubs = [
+    'البناء والإنشاءات الهيكلية',
+    'التأسيس والتمديدات الكهروميكانيكية',
+    'المحارة والقصارة',
+    'التشطيبات والديكورات المعمارية',
+  ];
+
+  Widget buildMainTile(String name, VoidCallback? onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 70,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            bottom: BorderSide(color: Color(0xFFE0E6F0)),
+          ),
+        ),
+        child: Text(
+          name,
+          textAlign: TextAlign.right,
+          style: const TextStyle(
+            color: Color(0xFF2F6FD0),
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget buildSubTile(String name) {
+    return Container(
+      width: double.infinity,
+      height: 70,
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: const BoxDecoration(
+        color: darkBlue,
+        border: Border(
+          bottom: BorderSide(color: Color(0xFF24407A)),
+        ),
+      ),
+      child: Text(
+        name,
+        textAlign: TextAlign.right,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 17,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  Widget buildCraftList() {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          buildMainTile(
+            craftSectors[0],
+            () => setState(() => constructionOpen = !constructionOpen),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeInOut,
+            alignment: Alignment.topCenter,
+            child: constructionOpen
+                ? Column(
+                    children: constructionSubs
+                        .map((name) => buildSubTile(name))
+                        .toList(),
+                  )
+                : const SizedBox(width: double.infinity, height: 0),
+          ),
+          buildMainTile(craftSectors[1], null),
+          buildMainTile(craftSectors[2], null),
+          buildMainTile(craftSectors[3], null),
+          buildMainTile(craftSectors[4], null),
+        ],
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final bool isCraft = widget.title == 'الخدمات الحرفية والمهنية العامة';
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
-            title,
+            widget.title,
             style: const TextStyle(color: Colors.white, fontSize: 16),
           ),
           centerTitle: true,
@@ -388,20 +492,22 @@ class SectorPage extends StatelessWidget {
           width: double.infinity,
           height: double.infinity,
           decoration: navyBackground,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+          child: isCraft
+              ? buildCraftList()
+              : Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      widget.title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
         ),
       ),
     );
