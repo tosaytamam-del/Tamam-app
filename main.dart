@@ -227,6 +227,97 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
+  Widget buildAccount() {
+    Widget box({double? height, double? width}) {
+      return Container(
+        height: height,
+        width: width,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(12),
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 100),
+      child: Column(
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              Container(
+                height: 230,
+                width: double.infinity,
+                color: Colors.white.withOpacity(0.18),
+              ),
+              Positioned(
+                top: 150,
+                child: Container(
+                  height: 160,
+                  width: 160,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF24407A),
+                    border: Border.all(color: Colors.white, width: 4),
+                  ),
+                  child: const Icon(
+                    Icons.person,
+                    size: 80,
+                    color: Colors.white70,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 100),
+          const Text(
+            'سيد',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 26,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: box(height: 90)),
+                    const SizedBox(width: 10),
+                    Expanded(child: box(height: 90)),
+                    const SizedBox(width: 10),
+                    Expanded(child: box(height: 90)),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(child: box(height: 90)),
+                    const SizedBox(width: 10),
+                    Expanded(child: box(height: 90)),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                const SizedBox(height: 120),
+                Row(
+                  children: [
+                    Expanded(child: box(height: 90)),
+                    const SizedBox(width: 10),
+                    Expanded(child: box(height: 90)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   PreferredSizeWidget buildAppBar() {
     if (selectedIndex == 3) {
@@ -343,23 +434,27 @@ class _MainPageState extends State<MainPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         extendBody: true,
-        appBar: buildAppBar(),
+                appBar: selectedIndex == 0 ? null : buildAppBar(),
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: selectedIndex == 3 ? navyBackground : fabricBackground,
-          child: selectedIndex == 3
+                    decoration: (selectedIndex == 3 || selectedIndex == 0)
+              ? navyBackground
+              : fabricBackground,
+                    child: selectedIndex == 3
               ? buildHome()
-              : Center(
-                  child: Text(
-                    titles[selectedIndex],
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+              : selectedIndex == 0
+                  ? buildAccount()
+                  : Center(
+                      child: Text(
+                        titles[selectedIndex],
+                        style: const TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
         ),
         bottomNavigationBar: buildFloatingBar(),
       ),
