@@ -86,6 +86,7 @@ class StartPage extends StatelessWidget {
     );
   }
 }
+
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
 
@@ -365,6 +366,7 @@ class _MainPageState extends State<MainPage> {
     );
   }
 }
+
 class SectorPage extends StatefulWidget {
   final String title;
 
@@ -376,6 +378,11 @@ class SectorPage extends StatefulWidget {
 
 class _SectorPageState extends State<SectorPage> {
   bool constructionOpen = false;
+
+  // الخانة الفرعية المفتوحة حاليا: -1 يعني ولا واحدة
+  int openSub = -1;
+
+  static const Color marineBlue = Color(0xFF1F5F8B);
 
   static const List<String> craftSectors = [
     'قطاع التشييد والبناء والتشطيبات المعمارية',
@@ -392,7 +399,38 @@ class _SectorPageState extends State<SectorPage> {
     'التشطيبات والديكورات المعمارية',
   ];
 
-  Widget buildMainTile(String name, VoidCallback? onTap) {
+  static const List<List<String>> thirdLevel = [
+    [
+      'المقاول العام ومقاول البناء',
+      'البنّاء المعلّم',
+      'الحداد المسلّح',
+      'النجار المسلّح',
+      'فني الخرسانات',
+    ],
+    [
+      'فني السباكة الصحية (التأسيس)',
+      'فني الكهرباء (التأسيس)',
+    ],
+    [
+      'المحار',
+    ],
+    [
+      'فني السيراميك والبورسلين والرخام',
+      'فني الجبس',
+      'النقاش',
+      'النجار المعماري',
+      'فني الألومتال والزجاج',
+    ],
+  ];
+
+  Widget buildTile({
+    required String name,
+    required Color color,
+    required Color textColor,
+    required Color borderColor,
+    required double fontSize,
+    VoidCallback? onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -400,18 +438,16 @@ class _SectorPageState extends State<SectorPage> {
         height: 70,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(
-            bottom: BorderSide(color: Color(0xFFE0E6F0)),
-          ),
+        decoration: BoxDecoration(
+          color: color,
+          border: Border(bottom: BorderSide(color: borderColor)),
         ),
         child: Text(
           name,
           textAlign: TextAlign.right,
-          style: const TextStyle(
-            color: Color(0xFF2F6FD0),
-            fontSize: 18,
+          style: TextStyle(
+            color: textColor,
+            fontSize: fontSize,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -419,28 +455,68 @@ class _SectorPageState extends State<SectorPage> {
     );
   }
 
-  Widget buildSubTile(String name) {
-    return Container(
-      width: double.infinity,
-      height: 70,
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: const BoxDecoration(
-        color: darkBlue,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFF24407A)),
-        ),
-      ),
-      child: Text(
-        name,
-        textAlign: TextAlign.right,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 17,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
+  Widget buildMainTile(String name, VoidCallback? onTap) {
+    return buildTile(
+      name: name,
+      color: Colors.white,
+      textColor: const Color(0xFF2F6FD0),
+      borderColor: const Color(0xFFE0E6F0),
+      fontSize: 18,
+      onTap: onTap,
     );
+  }
+
+  Widget buildSubTile(String name, VoidCallback? onTap) {
+    return buildTile(
+      name: name,
+      color: darkBlue,
+      textColor: Colors.white,
+      borderColor: const Color(0xFF24407A),
+      fontSize: 17,
+      onTap: onTap,
+    );
+  }
+
+  Widget buildThirdTile(String name) {
+    return buildTile(
+      name: name,
+      color: marineBlue,
+      textColor: Colors.white,
+      borderColor: const Color(0xFF3A7CA8),
+      fontSize: 16,
+    );
+  }
+
+  Widget buildAnimated(bool open, Widget child) {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: open
+          ? child
+          : const SizedBox(width: double.infinity, height: 0),
+    );
+  }
+
+  Widget buildConstructionSubs() {
+    final List<Widget> items = [];
+    for (int i = 0; i < constructionSubs.length; i++) {
+      items.add(
+        buildSubTile(
+          constructionSubs[i],
+          () => setState(() => openSub = (openSub == i) ? -1 : i),
+        ),
+      );
+      items.add(
+        buildAnimated(
+          openSub == i,
+          Column(
+            children: thirdLevel[i].map((n) => buildThirdTile(n)).toList(),
+          ),
+        ),
+      );
+    }
+    return Column(children: items);
   }
 
   Widget buildCraftList() {
@@ -449,20 +525,12 @@ class _SectorPageState extends State<SectorPage> {
         children: [
           buildMainTile(
             craftSectors[0],
-            () => setState(() => constructionOpen = !constructionOpen),
+            () => setState(() {
+              constructionOpen = !constructionOpen;
+              if (!constructionOpen) openSub = -1;
+            }),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 350),
-            curve: Curves.easeInOut,
-            alignment: Alignment.topCenter,
-            child: constructionOpen
-                ? Column(
-                    children: constructionSubs
-                        .map((name) => buildSubTile(name))
-                        .toList(),
-                  )
-                : const SizedBox(width: double.infinity, height: 0),
-          ),
+          buildAnimated(constructionOpen, buildConstructionSubs()),
           buildMainTile(craftSectors[1], null),
           buildMainTile(craftSectors[2], null),
           buildMainTile(craftSectors[3], null),
