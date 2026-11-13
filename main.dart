@@ -377,9 +377,10 @@ class SectorPage extends StatefulWidget {
 }
 
 class _SectorPageState extends State<SectorPage> {
-  bool constructionOpen = false;
+  // القطاع المفتوح حاليا: -1 يعني ولا واحد
+  int openSector = -1;
 
-  // الخانة الفرعية المفتوحة حاليا: -1 يعني ولا واحدة
+  // الخانة الفرعية المفتوحة حاليا داخل القطاع: -1 يعني ولا واحدة
   int openSub = -1;
 
   static const Color marineBlue = Color(0xFF1F5F8B);
@@ -392,35 +393,71 @@ class _SectorPageState extends State<SectorPage> {
     'الخدمات الشخصية والمهنية الميدانية',
   ];
 
-  static const List<String> constructionSubs = [
-    'البناء والإنشاءات الهيكلية',
-    'التأسيس والتمديدات الكهروميكانيكية',
-    'المحارة والقصارة',
-    'التشطيبات والديكورات المعمارية',
+  // الخانات الفرعية لكل قطاع (بنفس ترتيب القطاعات)
+  static const List<List<String>> subLevel = [
+    [
+      'البناء والإنشاءات الهيكلية',
+      'التأسيس والتمديدات الكهروميكانيكية',
+      'المحارة والقصارة',
+      'التشطيبات والديكورات المعمارية',
+    ],
+    [
+      'الخدمات الكهربائية',
+      'أنظمة التبريد والتكييف والتهوية',
+      'الأنظمة الهيدروليكية والسباكة وضغط السوائل',
+      'صيانة الأجهزة المنزلية والمعدات الميكانيكية',
+    ],
+    [],
+    [],
+    [],
   ];
 
-  static const List<List<String>> thirdLevel = [
+  // الخانات الثالثة: لكل قطاع، لكل خانة فرعية
+  static const List<List<List<String>>> thirdLevel = [
     [
-      'المقاول العام ومقاول البناء',
-      'البنّاء المعلّم',
-      'الحداد المسلّح',
-      'النجار المسلّح',
-      'فني الخرسانات',
+      [
+        'المقاول العام ومقاول البناء',
+        'البنّاء المعلّم',
+        'الحداد المسلّح',
+        'النجار المسلّح',
+        'فني الخرسانات',
+      ],
+      [
+        'فني السباكة الصحية (التأسيس)',
+        'فني الكهرباء (التأسيس)',
+      ],
+      [
+        'المحار',
+      ],
+      [
+        'فني السيراميك والبورسلين والرخام',
+        'فني الجبس',
+        'النقاش',
+        'النجار المعماري',
+        'فني الألومتال والزجاج',
+      ],
     ],
     [
-      'فني السباكة الصحية (التأسيس)',
-      'فني الكهرباء (التأسيس)',
+      [
+        'الكهرباء المنزلية والتجارية',
+        'الكهرباء الصناعية وقوة التيار',
+      ],
+      [
+        'الأنظمة المنزلية والتجارية الصغيرة',
+        'الأنظمة المركزية والصناعية',
+      ],
+      [
+        'السباكة والمياه المنزلية',
+        'الشبكات الصناعية وتطبيقات الضغط',
+      ],
+      [
+        'الأجهزة المنزلية الذكية والثقيلة',
+        'المعدات الميكانيكية',
+      ],
     ],
-    [
-      'المحار',
-    ],
-    [
-      'فني السيراميك والبورسلين والرخام',
-      'فني الجبس',
-      'النقاش',
-      'النجار المعماري',
-      'فني الألومتال والزجاج',
-    ],
+    [],
+    [],
+    [],
   ];
 
   Widget buildTile({
@@ -498,12 +535,12 @@ class _SectorPageState extends State<SectorPage> {
     );
   }
 
-  Widget buildConstructionSubs() {
+  Widget buildSubs(int sector) {
     final List<Widget> items = [];
-    for (int i = 0; i < constructionSubs.length; i++) {
+    for (int i = 0; i < subLevel[sector].length; i++) {
       items.add(
         buildSubTile(
-          constructionSubs[i],
+          subLevel[sector][i],
           () => setState(() => openSub = (openSub == i) ? -1 : i),
         ),
       );
@@ -511,7 +548,9 @@ class _SectorPageState extends State<SectorPage> {
         buildAnimated(
           openSub == i,
           Column(
-            children: thirdLevel[i].map((n) => buildThirdTile(n)).toList(),
+            children: thirdLevel[sector][i]
+                .map((n) => buildThirdTile(n))
+                .toList(),
           ),
         ),
       );
@@ -520,24 +559,27 @@ class _SectorPageState extends State<SectorPage> {
   }
 
   Widget buildCraftList() {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          buildMainTile(
-            craftSectors[0],
-            () => setState(() {
-              constructionOpen = !constructionOpen;
-              if (!constructionOpen) openSub = -1;
-            }),
-          ),
-          buildAnimated(constructionOpen, buildConstructionSubs()),
-          buildMainTile(craftSectors[1], null),
-          buildMainTile(craftSectors[2], null),
-          buildMainTile(craftSectors[3], null),
-          buildMainTile(craftSectors[4], null),
-        ],
-      ),
-    );
+    final List<Widget> items = [];
+    for (int s = 0; s < craftSectors.length; s++) {
+      items.add(
+        buildMainTile(
+          craftSectors[s],
+          subLevel[s].isEmpty
+              ? null
+              : () => setState(() {
+                    openSector = (openSector == s) ? -1 : s;
+                    openSub = -1;
+                  }),
+        ),
+      );
+      items.add(
+        buildAnimated(
+          openSector == s,
+          buildSubs(s),
+        ),
+      );
+    }
+    return SingleChildScrollView(child: Column(children: items));
   }
 
   @override
@@ -570,7 +612,7 @@ class _SectorPageState extends State<SectorPage> {
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 22,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
