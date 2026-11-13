@@ -383,7 +383,11 @@ class _SectorPageState extends State<SectorPage> {
   // الخانة الفرعية المفتوحة حاليا داخل القطاع: -1 يعني ولا واحدة
   int openSub = -1;
 
+  // الخانة الثالثة المفتوحة حاليا: -1 يعني ولا واحدة
+  int openThird = -1;
+
   static const Color marineBlue = Color(0xFF1F5F8B);
+  static const Color lightMarine = Color(0xFF3F8FC2);
 
   static const List<String> craftSectors = [
     'قطاع التشييد والبناء والتشطيبات المعمارية',
@@ -460,6 +464,20 @@ class _SectorPageState extends State<SectorPage> {
     [],
   ];
 
+  // الخانات الرابعة: مفتاحها "قطاع-فرعية-ثالثة"
+  static const Map<String, List<String>> fourthLevel = {
+    '1-0-0': [
+      'التأسيس والتوصيل',
+      'تركيب أجهزة الحماية',
+      'أنظمة الإضاءة الحديثة',
+    ],
+    '1-0-1': [
+      'لوحات التحكم الآلي',
+      'المحركات والمولدات',
+      'أنظمة الطوارئ والحماية',
+    ],
+  };
+
   Widget buildTile({
     required String name,
     required Color color,
@@ -514,13 +532,24 @@ class _SectorPageState extends State<SectorPage> {
     );
   }
 
-  Widget buildThirdTile(String name) {
+  Widget buildThirdTile(String name, VoidCallback? onTap) {
     return buildTile(
       name: name,
       color: marineBlue,
       textColor: Colors.white,
       borderColor: const Color(0xFF3A7CA8),
       fontSize: 16,
+      onTap: onTap,
+    );
+  }
+
+  Widget buildFourthTile(String name) {
+    return buildTile(
+      name: name,
+      color: lightMarine,
+      textColor: Colors.white,
+      borderColor: const Color(0xFF6BADD6),
+      fontSize: 15,
     );
   }
 
@@ -535,23 +564,50 @@ class _SectorPageState extends State<SectorPage> {
     );
   }
 
+  Widget buildThirds(int sector, int sub) {
+    final List<Widget> items = [];
+    final List<String> thirds = thirdLevel[sector][sub];
+    for (int t = 0; t < thirds.length; t++) {
+      final String key = '$sector-$sub-$t';
+      final List<String>? fourths = fourthLevel[key];
+      items.add(
+        buildThirdTile(
+          thirds[t],
+          fourths == null
+              ? null
+              : () => setState(() => openThird = (openThird == t) ? -1 : t),
+        ),
+      );
+      if (fourths != null) {
+        items.add(
+          buildAnimated(
+            openThird == t,
+            Column(
+              children: fourths.map((n) => buildFourthTile(n)).toList(),
+            ),
+          ),
+        );
+      }
+    }
+    return Column(children: items);
+  }
+
   Widget buildSubs(int sector) {
     final List<Widget> items = [];
     for (int i = 0; i < subLevel[sector].length; i++) {
       items.add(
         buildSubTile(
           subLevel[sector][i],
-          () => setState(() => openSub = (openSub == i) ? -1 : i),
+          () => setState(() {
+            openSub = (openSub == i) ? -1 : i;
+            openThird = -1;
+          }),
         ),
       );
       items.add(
         buildAnimated(
           openSub == i,
-          Column(
-            children: thirdLevel[sector][i]
-                .map((n) => buildThirdTile(n))
-                .toList(),
-          ),
+          buildThirds(sector, i),
         ),
       );
     }
@@ -569,6 +625,7 @@ class _SectorPageState extends State<SectorPage> {
               : () => setState(() {
                     openSector = (openSector == s) ? -1 : s;
                     openSub = -1;
+                    openThird = -1;
                   }),
         ),
       );
