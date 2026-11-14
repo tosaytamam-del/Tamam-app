@@ -318,6 +318,191 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
+  Widget buildPay() {
+    Widget quickCircle({bool plus = false}) {
+      return Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withOpacity(0.15),
+          border: Border.all(color: Colors.white54, width: 1.5),
+        ),
+        child: plus
+            ? const Icon(Icons.add, color: Colors.white)
+            : null,
+      );
+    }
+
+    Widget emptyRow() {
+      return Container(
+        height: 64,
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(12),
+        ),
+      );
+    }
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0xFF24407A),
+                  ),
+                  child: const Icon(Icons.person, color: Colors.white70),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'أهلا بك، سيد',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Spacer(),
+                const Icon(
+                  Icons.notifications_none,
+                  color: Colors.white,
+                  size: 28,
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'رصيدك الحالي',
+                    style: TextStyle(color: Colors.black54, fontSize: 14),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    '10,000.50 ج.م.',
+                    style: TextStyle(
+                      color: darkBlue,
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: darkBlue,
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Text(
+                            'إضافة رصيد',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Container(
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD6E6FA),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.swap_horiz,
+                                color: darkBlue,
+                                size: 20,
+                              ),
+                              SizedBox(width: 6),
+                              Text(
+                                'تحويل',
+                                style: TextStyle(
+                                  color: darkBlue,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'تحويل سريع',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                quickCircle(),
+                quickCircle(),
+                quickCircle(),
+                quickCircle(),
+                quickCircle(plus: true),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: const [
+                Text(
+                  'المعاملات الأخيرة',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  'عرض الكل',
+                  style: TextStyle(color: Color(0xFF8EC1EE), fontSize: 14),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            emptyRow(),
+            emptyRow(),
+            emptyRow(),
+          ],
+        ),
+      ),
+    );
+  }
 
   PreferredSizeWidget buildAppBar() {
     if (selectedIndex == 3) {
@@ -434,27 +619,33 @@ class _MainPageState extends State<MainPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         extendBody: true,
-                appBar: selectedIndex == 0 ? null : buildAppBar(),
+                        appBar: (selectedIndex == 0 || selectedIndex == 1)
+            ? null
+            : buildAppBar(),
         body: Container(
           width: double.infinity,
           height: double.infinity,
-                    decoration: (selectedIndex == 3 || selectedIndex == 0)
+                              decoration: (selectedIndex == 3 ||
+                  selectedIndex == 0 ||
+                  selectedIndex == 1)
               ? navyBackground
               : fabricBackground,
-                    child: selectedIndex == 3
+                              child: selectedIndex == 3
               ? buildHome()
               : selectedIndex == 0
                   ? buildAccount()
-                  : Center(
-                      child: Text(
-                        titles[selectedIndex],
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                  : selectedIndex == 1
+                      ? buildPay()
+                      : Center(
+                          child: Text(
+                            titles[selectedIndex],
+                            style: const TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
         ),
         bottomNavigationBar: buildFloatingBar(),
       ),
