@@ -227,7 +227,7 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
-    Widget buildAccount() {
+      Widget buildAccount() {
     Widget infoBox(String label, String value) {
       return Expanded(
         child: Container(
@@ -324,24 +324,21 @@ class _MainPageState extends State<MainPage> {
                     ),
                     Positioned(
                       bottom: -19,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: GestureDetector(
-                          onTap: () {},
-                          child: Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: const Color(0xFF2F6FD0),
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                            child: const Icon(
-                              Icons.edit,
-                              size: 18,
-                              color: Colors.white,
-                            ),
+                      right: 20,
+                      child: GestureDetector(
+                        onTap: () {},
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: const Color(0xFF2F6FD0),
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: const Icon(
+                            Icons.edit,
+                            size: 18,
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -375,6 +372,37 @@ class _MainPageState extends State<MainPage> {
                   ],
                 ),
                 const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  height: 90,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'الوظيفة',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 13,
+                        ),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        'المؤسس والرئيس التنفيذي لخدمات تمام',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
                 Row(
                   children: [
                     actionBox(Icons.settings, 'إعدادات الحساب'),
@@ -383,7 +411,6 @@ class _MainPageState extends State<MainPage> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                const SizedBox(height: 120),
                 Row(
                   children: [
                     actionBox(Icons.logout, 'تسجيل الخروج'),
