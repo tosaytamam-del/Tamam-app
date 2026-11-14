@@ -97,7 +97,7 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   int selectedIndex = 3;
 
-  final List<String> titles = ['Account', 'Tamam Pay', 'Order', 'Home'];
+  final List<String> titles = ['Account', 'Tamam Pay', 'History', 'Home'];
 
   final List<String> circleLabels = [
     'الخدمات الحرفية والمهنية العامة',
@@ -503,6 +503,150 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
+  Widget buildHistory() {
+    Widget smallCircle(String label) {
+      return Container(
+        width: 62,
+        height: 62,
+        margin: const EdgeInsets.only(right: 10),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withOpacity(0.15),
+          border: Border.all(color: Colors.white54, width: 1.5),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      );
+    }
+
+    Widget historyItem(String amount, Color amountColor) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(30),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0xFF2F6FD0),
+              ),
+              child: const Icon(Icons.bolt, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text(
+                    'الخدمات الكهربائية (الكهرباء المنزلية والتجارية)',
+                    style: TextStyle(
+                      color: darkBlue,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    '1:41 ص',
+                    style: TextStyle(color: Colors.black54, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              amount,
+              style: TextStyle(
+                color: amountColor,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'History',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Container(
+                    width: 62,
+                    height: 62,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withOpacity(0.15),
+                      border: Border.all(color: Colors.white54, width: 1.5),
+                    ),
+                    child: const Text(
+                      'All',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  smallCircle('Service'),
+                  smallCircle('Service'),
+                ],
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                '14 نوفمبر 2026',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Directionality(
+                textDirection: TextDirection.rtl,
+                child: Column(
+                  children: [
+                    historyItem('دفع نقدا', darkBlue),
+                    historyItem('+50 ج.م.', Colors.green),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   PreferredSizeWidget buildAppBar() {
     if (selectedIndex == 3) {
@@ -544,10 +688,10 @@ class _MainPageState extends State<MainPage> {
     const List<IconData> icons = [
       Icons.person,
       Icons.account_balance_wallet,
-      Icons.shopping_bag,
+      Icons.history,
       Icons.home,
     ];
-    const List<String> labels = ['Account', 'Tamam Pay', 'Order', 'Home'];
+    const List<String> labels = ['Account', 'Tamam Pay', 'History', 'Home'];
 
     return SafeArea(
       child: Padding(
@@ -619,33 +763,38 @@ class _MainPageState extends State<MainPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         extendBody: true,
-                        appBar: (selectedIndex == 0 || selectedIndex == 1)
+                                appBar: (selectedIndex == 0 ||
+                selectedIndex == 1 ||
+                selectedIndex == 2)
             ? null
             : buildAppBar(),
         body: Container(
           width: double.infinity,
           height: double.infinity,
-                              decoration: (selectedIndex == 3 ||
+                                       decoration: (selectedIndex == 3 ||
                   selectedIndex == 0 ||
-                  selectedIndex == 1)
+                  selectedIndex == 1 ||
+                  selectedIndex == 2)
               ? navyBackground
-              : fabricBackground,
-                              child: selectedIndex == 3
+              : fabricBackground, 
+                                       child: selectedIndex == 3
               ? buildHome()
               : selectedIndex == 0
                   ? buildAccount()
                   : selectedIndex == 1
                       ? buildPay()
-                      : Center(
-                          child: Text(
-                            titles[selectedIndex],
-                            style: const TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
+                      : selectedIndex == 2
+                          ? buildHistory()
+                          : Center(
+                              child: Text(
+                                titles[selectedIndex],
+                                style: const TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ), 
         ),
         bottomNavigationBar: buildFloatingBar(),
       ),
