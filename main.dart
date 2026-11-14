@@ -96,6 +96,7 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   int selectedIndex = 3;
+    int selectedFilter = 0;
 
   final List<String> titles = ['Account', 'Tamam Pay', 'History', 'Home'];
 
@@ -610,25 +611,40 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
+      String toArabicDigits(String input) {
+    const western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    String result = input;
+    for (int i = 0; i < 10; i++) {
+      result = result.replaceAll(western[i], eastern[i]);
+    }
+    return result;
+  }
+
   Widget buildHistory() {
-    Widget smallCircle(String label) {
-      return Container(
-        width: 62,
-        height: 62,
-        margin: const EdgeInsets.only(right: 10),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white.withOpacity(0.15),
-          border: Border.all(color: Colors.white54, width: 1.5),
-        ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
+    Widget filterChip(String label, int index) {
+      final bool selected = selectedFilter == index;
+      return GestureDetector(
+        onTap: () => setState(() => selectedFilter = index),
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: selected ? const Color(0xFF2F6FD0) : Colors.transparent,
+            border: Border.all(
+              color: selected ? const Color(0xFF2F6FD0) : Colors.white54,
+              width: 1.5,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+            ),
           ),
         ),
       );
@@ -691,65 +707,40 @@ class _MainPageState extends State<MainPage> {
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'History',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'السجل',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Container(
-                    width: 62,
-                    height: 62,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withOpacity(0.15),
-                      border: Border.all(color: Colors.white54, width: 1.5),
-                    ),
-                    child: const Text(
-                      'All',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  smallCircle('Service'),
-                  smallCircle('Service'),
-                ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                filterChip('الكل', 0),
+                const SizedBox(width: 10),
+                filterChip(toArabicDigits('خدمة 1'), 1),
+                const SizedBox(width: 10),
+                filterChip(toArabicDigits('خدمة 2'), 2),
+              ],
+            ),
+            const SizedBox(height: 22),
+            Text(
+              toArabicDigits('14 نوفمبر 2026'),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 22),
-              const Text(
-                '14 نوفمبر 2026',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Directionality(
-                textDirection: TextDirection.rtl,
-                child: Column(
-                  children: [
-                    historyItem('دفع نقدا', darkBlue),
-                    historyItem('+50 ج.م.', Colors.green),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 12),
+            historyItem('دفع نقدا', darkBlue),
+            historyItem('+50 ج.م.', Colors.green),
+          ],
         ),
       ),
     );
@@ -954,8 +945,19 @@ class _SectorPageState extends State<SectorPage> {
       'صناعة الجلود الطبيعية والحرف الجلدية',
       'الفنون التراثية والنسيجية والخزفية',
     ],
-    [],
-    [],
+        [
+      'صيانة السيارات الميكانيكية والبرمجة',
+      'السمكرة والدوكو وتجديد المظهر',
+      'صيانة المركبات الثقيلة والمعدات',
+      'صيانة وسائل النقل الخفيفة والتخصصية',
+    ],
+    [
+      'خدمات الخياطة والأزياء',
+      'خدمات الحدادة والديكورات المعدنية',
+      'خدمات الأقفال والتأمين الميداني',
+      'خدمات اللياقة والتغذية المستقلة',
+      'التجميل والعناية الشخصية المستقلة',
+    ],
   ];
 
   static const List<List<List<String>>> thirdLevel = [
@@ -1023,8 +1025,25 @@ class _SectorPageState extends State<SectorPage> {
         'الزجاج المعشق باليد',
       ],
     ],
-    [],
-    [],
+        [
+      [
+        'ميكانيك المحركات والدوافع',
+        'الكهرباء والإلكترونيات الحيوية',
+      ],
+      [],
+      [
+        'الشاحنات والحافلات (النقل الثقيل)',
+        'معدات البناء والمقاولات',
+      ],
+      [],
+    ],
+    [
+      [],
+      [],
+      [],
+      [],
+      [],
+    ],
   ];
 
   static const Map<String, List<String>> fourthLevel = {
