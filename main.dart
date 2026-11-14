@@ -227,14 +227,65 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
-  Widget buildAccount() {
-    Widget box({double? height, double? width}) {
-      return Container(
-        height: height,
-        width: width,
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.15),
-          borderRadius: BorderRadius.circular(12),
+    Widget buildAccount() {
+    Widget infoBox(String label, String value) {
+      return Expanded(
+        child: Container(
+          height: 90,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                value,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    Widget actionBox(IconData icon, String label) {
+      return Expanded(
+        child: Container(
+          height: 90,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.white, size: 28),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -254,19 +305,48 @@ class _MainPageState extends State<MainPage> {
               ),
               Positioned(
                 top: 150,
-                child: Container(
-                  height: 160,
-                  width: 160,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF24407A),
-                    border: Border.all(color: Colors.white, width: 4),
-                  ),
-                  child: const Icon(
-                    Icons.person,
-                    size: 80,
-                    color: Colors.white70,
-                  ),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      height: 160,
+                      width: 160,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: const Color(0xFF24407A),
+                        border: Border.all(color: Colors.white, width: 4),
+                      ),
+                      child: const Icon(
+                        Icons.person,
+                        size: 80,
+                        color: Colors.white70,
+                      ),
+                    ),
+                    Positioned(
+                      bottom: -19,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: GestureDetector(
+                          onTap: () {},
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF2F6FD0),
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                            child: const Icon(
+                              Icons.edit,
+                              size: 18,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -287,28 +367,28 @@ class _MainPageState extends State<MainPage> {
               children: [
                 Row(
                   children: [
-                    Expanded(child: box(height: 90)),
+                    infoBox('العمر', '25 سنة'),
                     const SizedBox(width: 10),
-                    Expanded(child: box(height: 90)),
+                    infoBox('النوع', 'ذكر'),
                     const SizedBox(width: 10),
-                    Expanded(child: box(height: 90)),
+                    infoBox('اسم العائلة', 'موسى'),
                   ],
                 ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    Expanded(child: box(height: 90)),
+                    actionBox(Icons.settings, 'إعدادات الحساب'),
                     const SizedBox(width: 10),
-                    Expanded(child: box(height: 90)),
+                    actionBox(Icons.credit_card, 'طرق الدفع'),
                   ],
                 ),
                 const SizedBox(height: 14),
                 const SizedBox(height: 120),
                 Row(
                   children: [
-                    Expanded(child: box(height: 90)),
+                    actionBox(Icons.logout, 'تسجيل الخروج'),
                     const SizedBox(width: 10),
-                    Expanded(child: box(height: 90)),
+                    actionBox(Icons.support_agent, 'الدعم والمساعدة'),
                   ],
                 ),
               ],
