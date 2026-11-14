@@ -7,6 +7,11 @@ void main() {
 const Color darkBlue = Color(0xFF0B1B3A);
 const Color lightBlue1 = Color(0xFF5B9BD5);
 const Color lightBlue2 = Color(0xFF8EC1EE);
+const Color accentBlue = Color(0xFF2F6FD0);
+const Color midNavy = Color(0xFF24407A);
+
+// دالة مساعدة بدل withOpacity القديمة
+Color whiteAlpha(double alpha) => Colors.white.withValues(alpha: alpha);
 
 const BoxDecoration fabricBackground = BoxDecoration(
   gradient: LinearGradient(
@@ -45,48 +50,51 @@ class StartPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('تمام', style: TextStyle(color: Colors.white)),
-        centerTitle: true,
-        backgroundColor: darkBlue,
-        elevation: 0,
-      ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0B1B3A),
-              Color(0xFF14284F),
-              Color(0xFF0B1B3A),
-            ],
-          ),
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('تمام', style: TextStyle(color: Colors.white)),
+          centerTitle: true,
+          backgroundColor: darkBlue,
+          elevation: 0,
         ),
-        child: Center(
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: darkBlue,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF0B1B3A),
+                Color(0xFF14284F),
+                Color(0xFF0B1B3A),
+              ],
             ),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const MainPage()),
-              );
-            },
-            child: const Text('اضغط هنا'),
+          ),
+          child: Center(
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: darkBlue,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const MainPage()),
+                );
+              },
+              child: const Text('اضغط هنا'),
+            ),
           ),
         ),
       ),
     );
   }
 }
-
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
 
@@ -96,9 +104,10 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   int selectedIndex = 3;
-    int selectedFilter = 0;
+  int selectedFilter = 0;
 
-  final List<String> titles = ['Account', 'Tamam Pay', 'History', 'Home'];
+  // عناوين الصفحات بالعربي
+  final List<String> titles = ['الحساب', 'تمام باي', 'السجل', 'الرئيسية'];
 
   final List<String> circleLabels = [
     'الخدمات الحرفية والمهنية العامة',
@@ -127,7 +136,7 @@ class _MainPageState extends State<MainPage> {
               height: 78,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.85),
+                color: whiteAlpha(0.85),
               ),
             ),
             const SizedBox(height: 8),
@@ -148,21 +157,22 @@ class _MainPageState extends State<MainPage> {
 
   Widget buildHome() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      // الـ padding السفلي ١١٠ عشان الشريط العائم ما يغطيش المحتوى
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
       child: Column(
         children: [
           const SizedBox(height: 8),
           const Text(
             'تمّام',
             style: TextStyle(
-              color: Color(0xFF2F6FD0),
+              color: accentBlue,
               fontSize: 40,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 12),
           Directionality(
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             child: Container(
               height: 56,
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -177,7 +187,7 @@ class _MainPageState extends State<MainPage> {
                   const Expanded(
                     child: TextField(
                       decoration: InputDecoration(
-                        hintText: 'What service?',
+                        hintText: 'أي خدمة تحتاج؟',
                         border: InputBorder.none,
                       ),
                     ),
@@ -191,12 +201,12 @@ class _MainPageState extends State<MainPage> {
                       color: const Color(0xFFEDEDED),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Row(
-                      children: const [
+                    child: const Row(
+                      children: [
                         Icon(Icons.calendar_today, size: 16),
                         SizedBox(width: 6),
                         Text(
-                          'Later',
+                          'لاحقاً',
                           style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -228,13 +238,13 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
-      Widget buildAccount() {
+    Widget buildAccount() {
     Widget infoBox(String label, String value) {
       return Expanded(
         child: Container(
           height: 90,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.15),
+            color: whiteAlpha(0.15),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
@@ -268,7 +278,7 @@ class _MainPageState extends State<MainPage> {
         child: Container(
           height: 90,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.15),
+            color: whiteAlpha(0.15),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
@@ -292,7 +302,7 @@ class _MainPageState extends State<MainPage> {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 100),
+      padding: const EdgeInsets.only(bottom: 110),
       child: Column(
         children: [
           Stack(
@@ -302,7 +312,7 @@ class _MainPageState extends State<MainPage> {
               Container(
                 height: 230,
                 width: double.infinity,
-                color: Colors.white.withOpacity(0.18),
+                color: whiteAlpha(0.18),
               ),
               Positioned(
                 top: 150,
@@ -314,7 +324,7 @@ class _MainPageState extends State<MainPage> {
                       width: 160,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF24407A),
+                        color: midNavy,
                         border: Border.all(color: Colors.white, width: 4),
                       ),
                       child: const Icon(
@@ -333,7 +343,7 @@ class _MainPageState extends State<MainPage> {
                           height: 38,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: const Color(0xFF2F6FD0),
+                            color: accentBlue,
                             border: Border.all(color: Colors.white, width: 2),
                           ),
                           child: const Icon(
@@ -377,7 +387,7 @@ class _MainPageState extends State<MainPage> {
                   width: double.infinity,
                   height: 90,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
+                    color: whiteAlpha(0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Column(
@@ -426,19 +436,17 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
-  Widget buildPay() {
+    Widget buildPay() {
     Widget quickCircle({bool plus = false}) {
       return Container(
         width: 56,
         height: 56,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withOpacity(0.15),
+          color: whiteAlpha(0.15),
           border: Border.all(color: Colors.white54, width: 1.5),
         ),
-        child: plus
-            ? const Icon(Icons.add, color: Colors.white)
-            : null,
+        child: plus ? const Icon(Icons.add, color: Colors.white) : null,
       );
     }
 
@@ -447,7 +455,7 @@ class _MainPageState extends State<MainPage> {
         height: 64,
         margin: const EdgeInsets.only(bottom: 10),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.15),
+          color: whiteAlpha(0.15),
           borderRadius: BorderRadius.circular(12),
         ),
       );
@@ -466,7 +474,7 @@ class _MainPageState extends State<MainPage> {
                   height: 44,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color(0xFF24407A),
+                    color: midNavy,
                   ),
                   child: const Icon(Icons.person, color: Colors.white70),
                 ),
@@ -585,9 +593,9 @@ class _MainPageState extends State<MainPage> {
               ],
             ),
             const SizedBox(height: 24),
-            Row(
+            const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
+              children: [
                 Text(
                   'المعاملات الأخيرة',
                   style: TextStyle(
@@ -598,7 +606,7 @@ class _MainPageState extends State<MainPage> {
                 ),
                 Text(
                   'عرض الكل',
-                  style: TextStyle(color: Color(0xFF8EC1EE), fontSize: 14),
+                  style: TextStyle(color: lightBlue2, fontSize: 14),
                 ),
               ],
             ),
@@ -611,7 +619,8 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
-      String toArabicDigits(String input) {
+
+  String toArabicDigits(String input) {
     const western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
     const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
     String result = input;
@@ -632,9 +641,9 @@ class _MainPageState extends State<MainPage> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            color: selected ? const Color(0xFF2F6FD0) : Colors.transparent,
+            color: selected ? accentBlue : Colors.transparent,
             border: Border.all(
-              color: selected ? const Color(0xFF2F6FD0) : Colors.white54,
+              color: selected ? accentBlue : Colors.white54,
               width: 1.5,
             ),
           ),
@@ -665,15 +674,15 @@ class _MainPageState extends State<MainPage> {
               height: 42,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0xFF2F6FD0),
+                color: accentBlue,
               ),
               child: const Icon(Icons.bolt, color: Colors.white),
             ),
             const SizedBox(width: 12),
-            Expanded(
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   Text(
                     'الخدمات الكهربائية (الكهرباء المنزلية والتجارية)',
                     style: TextStyle(
@@ -723,9 +732,9 @@ class _MainPageState extends State<MainPage> {
               children: [
                 filterChip('الكل', 0),
                 const SizedBox(width: 10),
-                filterChip(toArabicDigits('خدمة 1'), 1),
+                filterChip('خدمة ١', 1),
                 const SizedBox(width: 10),
-                filterChip(toArabicDigits('خدمة 2'), 2),
+                filterChip('خدمة ٢', 2),
               ],
             ),
             const SizedBox(height: 22),
@@ -745,29 +754,25 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
-
-  PreferredSizeWidget buildAppBar() {
+    PreferredSizeWidget buildAppBar() {
     if (selectedIndex == 3) {
       return AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
-        title: Directionality(
-          textDirection: TextDirection.ltr,
-          child: Row(
-            children: const [
-              Icon(Icons.lightbulb, color: Color(0xFF2E9CCA), size: 32),
-              SizedBox(width: 8),
-              Text(
-                'تمام',
-                style: TextStyle(
-                  color: darkBlue,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+        title: const Row(
+          children: [
+            Icon(Icons.lightbulb, color: Color(0xFF2E9CCA), size: 32),
+            SizedBox(width: 8),
+            Text(
+              'تمام',
+              style: TextStyle(
+                color: darkBlue,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         centerTitle: false,
       );
@@ -789,7 +794,6 @@ class _MainPageState extends State<MainPage> {
       Icons.history,
       Icons.home,
     ];
-    const List<String> labels = ['Account', 'Tamam Pay', 'History', 'Home'];
 
     return SafeArea(
       child: Padding(
@@ -820,9 +824,7 @@ class _MainPageState extends State<MainPage> {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: selected
-                          ? const Color(0xFF24407A)
-                          : Colors.transparent,
+                      color: selected ? midNavy : Colors.transparent,
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: Column(
@@ -835,7 +837,7 @@ class _MainPageState extends State<MainPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          labels[i],
+                          titles[i], // الأسماء بالعربي من نفس القايمة
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight:
@@ -855,51 +857,40 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
+  Widget buildBody() {
+    switch (selectedIndex) {
+      case 0:
+        return buildAccount();
+      case 1:
+        return buildPay();
+      case 2:
+        return buildHistory();
+      default:
+        return buildHome();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    // الصفحات ٠ و١ و٢ ليها عنوان داخلي، فمفيش AppBar فوق
+    final bool hideAppBar = selectedIndex != 3;
+
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         extendBody: true,
-                                appBar: (selectedIndex == 0 ||
-                selectedIndex == 1 ||
-                selectedIndex == 2)
-            ? null
-            : buildAppBar(),
+        appBar: hideAppBar ? null : buildAppBar(),
         body: Container(
           width: double.infinity,
           height: double.infinity,
-                                       decoration: (selectedIndex == 3 ||
-                  selectedIndex == 0 ||
-                  selectedIndex == 1 ||
-                  selectedIndex == 2)
-              ? navyBackground
-              : fabricBackground, 
-                                       child: selectedIndex == 3
-              ? buildHome()
-              : selectedIndex == 0
-                  ? buildAccount()
-                  : selectedIndex == 1
-                      ? buildPay()
-                      : selectedIndex == 2
-                          ? buildHistory()
-                          : Center(
-                              child: Text(
-                                titles[selectedIndex],
-                                style: const TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ), 
+          decoration: navyBackground,
+          child: buildBody(),
         ),
         bottomNavigationBar: buildFloatingBar(),
       ),
     );
   }
 }
-
 class SectorPage extends StatefulWidget {
   final String title;
 
@@ -912,7 +903,8 @@ class SectorPage extends StatefulWidget {
 class _SectorPageState extends State<SectorPage> {
   int openSector = -1;
   int openSub = -1;
-  int openThird = -1;
+  // مفتاح العنصر الثالث المفتوح بالشكل 'قطاع-فرعي-ثالث' أو فاضي
+  String openThirdKey = '';
 
   static const Color marineBlue = Color(0xFF1F5F8B);
   static const Color lightMarine = Color(0xFF3F8FC2);
@@ -945,7 +937,7 @@ class _SectorPageState extends State<SectorPage> {
       'صناعة الجلود الطبيعية والحرف الجلدية',
       'الفنون التراثية والنسيجية والخزفية',
     ],
-        [
+    [
       'صيانة السيارات الميكانيكية والبرمجة',
       'السمكرة والدوكو وتجديد المظهر',
       'صيانة المركبات الثقيلة والمعدات',
@@ -1025,7 +1017,7 @@ class _SectorPageState extends State<SectorPage> {
         'الزجاج المعشق باليد',
       ],
     ],
-        [
+    [
       [
         'ميكانيك المحركات والدوافع',
         'الكهرباء والإلكترونيات الحيوية',
@@ -1058,6 +1050,7 @@ class _SectorPageState extends State<SectorPage> {
       'أنظمة الطوارئ والحماية',
     ],
   };
+
   Widget buildTile({
     required String name,
     required Color color,
@@ -1094,7 +1087,7 @@ class _SectorPageState extends State<SectorPage> {
     return buildTile(
       name: name,
       color: Colors.white,
-      textColor: const Color(0xFF2F6FD0),
+      textColor: accentBlue,
       borderColor: const Color(0xFFE0E6F0),
       fontSize: 18,
       onTap: onTap,
@@ -1106,7 +1099,7 @@ class _SectorPageState extends State<SectorPage> {
       name: name,
       color: darkBlue,
       textColor: Colors.white,
-      borderColor: const Color(0xFF24407A),
+      borderColor: midNavy,
       fontSize: 17,
       onTap: onTap,
     );
@@ -1155,13 +1148,15 @@ class _SectorPageState extends State<SectorPage> {
           thirds[t],
           fourths == null
               ? null
-              : () => setState(() => openThird = (openThird == t) ? -1 : t),
+              : () => setState(
+                    () => openThirdKey = (openThirdKey == key) ? '' : key,
+                  ),
         ),
       );
       if (fourths != null) {
         items.add(
           buildAnimated(
-            openThird == t,
+            openThirdKey == key,
             Column(
               children: fourths.map((n) => buildFourthTile(n)).toList(),
             ),
@@ -1175,21 +1170,27 @@ class _SectorPageState extends State<SectorPage> {
   Widget buildSubs(int sector) {
     final List<Widget> items = [];
     for (int i = 0; i < subLevel[sector].length; i++) {
+      // لو مفيش عناصر في المستوى الثالث، العنصر مش قابل للضغط
+      final bool hasThirds = thirdLevel[sector][i].isNotEmpty;
       items.add(
         buildSubTile(
           subLevel[sector][i],
-          () => setState(() {
-            openSub = (openSub == i) ? -1 : i;
-            openThird = -1;
-          }),
+          hasThirds
+              ? () => setState(() {
+                    openSub = (openSub == i) ? -1 : i;
+                    openThirdKey = '';
+                  })
+              : null,
         ),
       );
-      items.add(
-        buildAnimated(
-          openSub == i,
-          buildThirds(sector, i),
-        ),
-      );
+      if (hasThirds) {
+        items.add(
+          buildAnimated(
+            openSub == i,
+            buildThirds(sector, i),
+          ),
+        );
+      }
     }
     return Column(children: items);
   }
@@ -1197,26 +1198,34 @@ class _SectorPageState extends State<SectorPage> {
   Widget buildCraftList() {
     final List<Widget> items = [];
     for (int s = 0; s < craftSectors.length; s++) {
+      // القطاع قابل للضغط فقط لو فيه عنصر فرعي واحد على الأقل فيه محتوى
+      final bool hasContent =
+          thirdLevel[s].any((list) => list.isNotEmpty);
       items.add(
         buildMainTile(
           craftSectors[s],
-          subLevel[s].isEmpty
-              ? null
-              : () => setState(() {
+          hasContent
+              ? () => setState(() {
                     openSector = (openSector == s) ? -1 : s;
                     openSub = -1;
-                    openThird = -1;
-                  }),
+                    openThirdKey = '';
+                  })
+              : null,
         ),
       );
-      items.add(
-        buildAnimated(
-          openSector == s,
-          buildSubs(s),
-        ),
-      );
+      if (hasContent) {
+        items.add(
+          buildAnimated(
+            openSector == s,
+            buildSubs(s),
+          ),
+        );
+      }
     }
-    return SingleChildScrollView(child: Column(children: items));
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(children: items),
+    );
   }
 
   @override
