@@ -914,6 +914,73 @@ class _SectorPageState extends State<SectorPage> {
   int openSub = -1;
   // مفتاح العنصر الثالث المفتوح بالشكل 'قطاع-فرعي-ثالث' أو فاضي
   String openThirdKey = '';
+    // المفتاح المسؤول عن النافذة المفتوحة حالياً، فاضي يعني مفيش نافذة
+  String infoOpenKey = '';
+  OverlayEntry? infoEntry;
+  final Map<String, GlobalKey> infoKeys = {};
+
+  static const Map<String, String> infoTexts = {
+    '0-0-0':
+        'المسؤول عن إدارة الموقع وتنفيذ الهيكل الخرساني بالكامل وفقاً للرسومات الهندسية',
+  };
+
+  void closeInfo() {
+    infoEntry?.remove();
+    infoEntry = null;
+    if (mounted) setState(() => infoOpenKey = '');
+  }
+
+  void toggleInfo(String key) {
+    if (infoOpenKey == key) {
+      closeInfo();
+      return;
+    }
+    closeInfo();
+    final GlobalKey iconKey = infoKeys[key]!;
+    final RenderBox box =
+        iconKey.currentContext!.findRenderObject() as RenderBox;
+    final Offset pos = box.localToGlobal(Offset.zero);
+    final Size iconSize = box.size;
+    final Size screen = MediaQuery.of(context).size;
+
+    const double popupWidth = 250;
+    // النافذة تنزل تحت الأيقونة، ومحاذية لحافتها اليسرى
+    double left = pos.dx;
+    if (left + popupWidth > screen.width - 12) {
+      left = screen.width - popupWidth - 12;
+    }
+    if (left < 12) left = 12;
+    final double top = pos.dy + iconSize.height + 8;
+
+    infoEntry = OverlayEntry(
+      builder: (context) => Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: closeInfo,
+              child: const SizedBox.expand(),
+            ),
+          ),
+          Positioned(
+            left: left,
+            top: top,
+            width: popupWidth,
+            child: InfoPopup(text: infoTexts[key] ?? ''),
+          ),
+        ],
+      ),
+    );
+    Overlay.of(context).insert(infoEntry!);
+    setState(() => infoOpenKey = key);
+  }
+
+  @override
+  void dispose() {
+    infoEntry?.remove();
+    infoEntry = null;
+    super.dispose();
+  }
 
   static const Color marineBlue = Color(0xFF1F5F8B);
   static const Color lightMarine = Color(0xFF3F8FC2);
@@ -1114,14 +1181,68 @@ class _SectorPageState extends State<SectorPage> {
     );
   }
 
-  Widget buildThirdTile(String name, VoidCallback? onTap) {
-    return buildTile(
-      name: name,
-      color: marineBlue,
-      textColor: Colors.white,
-      borderColor: const Color(0xFF3A7CA8),
-      fontSize: 16,
+    Widget buildThirdTile(String name, VoidCallback? onTap, {String? infoKey}) {
+    Widget? infoButton;
+    if (infoKey != null) {
+      final GlobalKey iconKey =
+          infoKeys.putIfAbsent(infoKey, () => GlobalKey());
+      final bool active = infoOpenKey == infoKey;
+      infoButton = GestureDetector(
+        onTap: () => toggleInfo(infoKey),
+        child: AnimatedContainer(
+          key: iconKey,
+          duration: const Duration(milliseconds: 250),
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: active ? accentBlue : Colors.transparent,
+            border: Border.all(
+              color: active ? Colors.white : lightBlue2,
+              width: 1.6,
+            ),
+          ),
+          child: Icon(
+            Icons.question_mark_rounded,
+            size: 18,
+            color: active ? Colors.white : lightBlue2,
+          ),
+        ),
+      );
+    }
+
+    return GestureDetector(
       onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 70,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: const BoxDecoration(
+          color: marineBlue,
+          border: Border(
+            bottom: BorderSide(color: Color(0xFF3A7CA8)),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                name,
+                textAlign: TextAlign.right,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            if (infoButton != null) ...[
+              const SizedBox(width: 12),
+              infoButton,
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -1168,7 +1289,13 @@ class _SectorPageState extends State<SectorPage> {
             );
       }
 
-      items.add(buildThirdTile(thirds[t], onTap));
+            items.add(
+        buildThirdTile(
+          thirds[t],
+          onTap,
+          infoKey: infoTexts.containsKey(key) ? key : null,
+        ),
+      );
 
       if (fourths != null) {
         items.add(
@@ -1714,6 +1841,93 @@ class _CompaniesViewState extends State<CompaniesView> {
             ),
             ...items,
           ],
+        ),
+      ),
+    );
+  }
+}
+class InfoPopup extends StatefulWidget {
+  final String text;
+
+  const InfoPopup({super.key, required this.text});
+
+  @override
+  State<InfoPopup> createState() => _InfoPopupState();
+}
+
+class _InfoPopupState extends State<InfoPopup>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _fade;
+  late final Animation<double> _scale;
+  late final Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+    );
+    final CurvedAnimation curved = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    _fade = curved;
+    _scale = Tween<double>(begin: 0.85, end: 1.0).animate(curved);
+    _slide = Tween<Offset>(
+      begin: const Offset(0, -0.08),
+      end: Offset.zero,
+    ).animate(curved);
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: FadeTransition(
+        opacity: _fade,
+        child: SlideTransition(
+          position: _slide,
+          child: ScaleTransition(
+            scale: _scale,
+            alignment: Alignment.topLeft,
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: darkBlue,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: lightBlue2, width: 1.2),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black45,
+                      blurRadius: 18,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  widget.text,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    height: 1.6,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
