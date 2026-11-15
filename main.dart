@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
 void main() {
   runApp(const MyApp());
@@ -163,13 +164,13 @@ class _MainPageState extends State<MainPage> {
         children: [
           const SizedBox(height: 8),
           const Text(
-            'تمّام',
-            style: TextStyle(
-              color: accentBlue,
-              fontSize: 40,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+  'تمام',
+  style: TextStyle(
+    color: lightBlue2,
+    fontSize: 40,
+    fontWeight: FontWeight.bold,
+  ),
+),
           const SizedBox(height: 12),
           Directionality(
             textDirection: TextDirection.rtl,
@@ -1137,22 +1138,30 @@ class _SectorPageState extends State<SectorPage> {
     );
   }
 
-  Widget buildThirds(int sector, int sub) {
+    Widget buildThirds(int sector, int sub) {
     final List<Widget> items = [];
     final List<String> thirds = thirdLevel[sector][sub];
     for (int t = 0; t < thirds.length; t++) {
       final String key = '$sector-$sub-$t';
       final List<String>? fourths = fourthLevel[key];
-      items.add(
-        buildThirdTile(
-          thirds[t],
-          fourths == null
-              ? null
-              : () => setState(
-                    () => openThirdKey = (openThirdKey == key) ? '' : key,
-                  ),
-        ),
-      );
+
+      VoidCallback? onTap;
+      if (key == '0-0-0') {
+        // المقاول العام ومقاول البناء: يفتح شاشة الرادار
+        onTap = () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const RadarPage()),
+          );
+        };
+      } else if (fourths != null) {
+        onTap = () => setState(
+              () => openThirdKey = (openThirdKey == key) ? '' : key,
+            );
+      }
+
+      items.add(buildThirdTile(thirds[t], onTap));
+
       if (fourths != null) {
         items.add(
           buildAnimated(
@@ -1267,5 +1276,290 @@ class _SectorPageState extends State<SectorPage> {
         ),
       ),
     );
+  }
+}
+
+class RadarPage extends StatefulWidget {
+  const RadarPage({super.key});
+
+  @override
+  State<RadarPage> createState() => _RadarPageState();
+}
+
+class _RadarPageState extends State<RadarPage> with TickerProviderStateMixin {
+  // تحكم في دوران خط الرادار
+  late final AnimationController _sweepController;
+  // تحكم في نبض الدواير والنقاط
+  late final AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+    _sweepController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 4),
+    )..repeat();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _sweepController.dispose();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: darkBlue,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // الجزء العلوي: ٧٥٪ للرادار
+            Expanded(
+              flex: 75,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: RepaintBoundary(
+                      child: AnimatedBuilder(
+                        animation: Listenable.merge(
+                          [_sweepController, _pulseController],
+                        ),
+                        builder: (context, _) {
+                          return CustomPaint(
+                            painter: RadarPainter(
+                              sweep: _sweepController.value,
+                              pulse: _pulseController.value,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  // زر الرجوع العايم
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: whiteAlpha(0.18),
+                            border: Border.all(
+                              color: whiteAlpha(0.45),
+                              width: 1.2,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_rounded,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // الجزء السفلي: ٢٥٪ للخانة البيضاوية
+            Expanded(
+              flex: 25,
+              child: Container(
+                width: double.infinity,
+                color: darkBlue,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SafeArea(
+                  top: false,
+                  child: Container(
+                    width: double.infinity,
+                    height: 64,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: accentBlue,
+                      borderRadius: BorderRadius.circular(40),
+                      boxShadow: [
+                        BoxShadow(
+                          color: accentBlue.withValues(alpha: 0.45),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: const Text(
+                      'جاري البحث الآن',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class RadarPainter extends CustomPainter {
+  final double sweep; // من ٠ إلى ١ على مدار دورة كاملة
+  final double pulse; // من ٠ إلى ١ على مدار نبضة كاملة
+
+  RadarPainter({required this.sweep, required this.pulse});
+
+  // نقاط ثابتة: الزاوية بالدرجات، ونسبة البعد عن المركز
+  static const List<List<double>> blips = [
+    [32, 0.38],
+    [118, 0.62],
+    [205, 0.30],
+    [262, 0.78],
+    [318, 0.52],
+    [75, 0.86],
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset center = Offset(size.width / 2, size.height / 2);
+    final double radius = math.min(size.width, size.height) * 0.46;
+    final Rect fullRect = Offset.zero & size;
+
+    // خلفية متدرجة من المركز للأطراف
+    canvas.drawRect(
+      fullRect,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0xFF14325F), Color(0xFF0B1B3A), Color(0xFF050E24)],
+          stops: [0.0, 0.6, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: radius * 1.9)),
+    );
+
+    // لون خطوط الشبكة
+    final Paint ringPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = lightBlue2.withValues(alpha: 0.35);
+
+    // الدواير المتداخلة الثابتة
+    for (int i = 1; i <= 4; i++) {
+      canvas.drawCircle(center, radius * i / 4, ringPaint);
+    }
+
+    // الخطوط المتقاطعة، أفقي ورأسي وقطريين
+    final Paint linePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = lightBlue2.withValues(alpha: 0.20);
+    for (int i = 0; i < 4; i++) {
+      final double a = i * math.pi / 4;
+      final Offset d = Offset(math.cos(a), math.sin(a)) * radius;
+      canvas.drawLine(center - d, center + d, linePaint);
+    }
+
+    // دواير النبض: بتتوسع من المركز وتخفت
+    for (int i = 0; i < 2; i++) {
+      final double t = (pulse + i * 0.5) % 1.0;
+      canvas.drawCircle(
+        center,
+        radius * t,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.2
+          ..color = lightBlue2.withValues(alpha: 0.45 * (1 - t)),
+      );
+    }
+
+    // الخط الدوار وذيله المتدرج
+    final double sweepAngle = sweep * 2 * math.pi;
+    final Rect circleRect = Rect.fromCircle(center: center, radius: radius);
+
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(sweepAngle);
+    canvas.translate(-center.dx, -center.dy);
+
+    // الذيل بيمتد ورا الخط بزاوية ٧٠ درجة
+    const double tail = 70 * math.pi / 180;
+    canvas.drawArc(
+      circleRect,
+      -tail,
+      tail,
+      true,
+      Paint()
+        ..style = PaintingStyle.fill
+        ..shader = SweepGradient(
+          center: Alignment.center,
+          startAngle: -tail,
+          endAngle: 0,
+          colors: [
+            lightBlue2.withValues(alpha: 0.0),
+            lightBlue2.withValues(alpha: 0.55),
+          ],
+          transform: const GradientRotation(0),
+        ).createShader(circleRect),
+    );
+
+    // الخط نفسه
+    canvas.drawLine(
+      center,
+      Offset(center.dx + radius, center.dy),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: 0.95),
+    );
+    canvas.restore();
+
+    // النقاط: بتظهر لما الخط يعدي عليها وتخفت بعد كده
+    for (final List<double> b in blips) {
+      final double angle = b[0] * math.pi / 180;
+      final double dist = b[1] * radius;
+      final Offset p = center + Offset(math.cos(angle), math.sin(angle)) * dist;
+
+      // كام زاوية عدّاها الخط من وقت ما عدى على النقطة
+      double diff = (sweepAngle - angle) % (2 * math.pi);
+      if (diff < 0) diff += 2 * math.pi;
+      final double fade = (1 - diff / (2 * math.pi)).clamp(0.0, 1.0);
+      final double alpha = fade * fade;
+
+      canvas.drawCircle(
+        p,
+        10,
+        Paint()..color = lightBlue2.withValues(alpha: 0.22 * alpha),
+      );
+      canvas.drawCircle(
+        p,
+        4,
+        Paint()..color = Colors.white.withValues(alpha: 0.95 * alpha),
+      );
+    }
+
+    // نقطة المركز
+    canvas.drawCircle(center, 5, Paint()..color = Colors.white);
+    canvas.drawCircle(
+      center,
+      12,
+      Paint()..color = lightBlue2.withValues(alpha: 0.25),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant RadarPainter old) {
+    return old.sweep != sweep || old.pulse != pulse;
   }
 }
