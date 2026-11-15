@@ -755,25 +755,8 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
-    Widget buildCompanies() {
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
-        child: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'الشركات',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+      Widget buildCompanies() {
+    return const CompaniesView();
   }
     PreferredSizeWidget buildAppBar() {
     if (selectedIndex == 4) {
@@ -1586,5 +1569,153 @@ class RadarPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant RadarPainter old) {
     return old.sweep != sweep || old.pulse != pulse;
+  }
+}
+class CompaniesView extends StatefulWidget {
+  const CompaniesView({super.key});
+
+  @override
+  State<CompaniesView> createState() => _CompaniesViewState();
+}
+
+class _CompaniesViewState extends State<CompaniesView> {
+  // رقم القطاع المفتوح حالياً، والقيمة -1 يعني مفيش قطاع مفتوح
+  int openSector = -1;
+
+  static const Color marineBlue = Color(0xFF1F5F8B);
+
+  static const List<String> sectors = [
+    'قطاع الخدمات والحلول المتخصصة',
+    'قطاع التشييد والتطوير العقاري',
+    'قطاع الصناعة والإنتاج',
+    'قطاع التجارة والسياحة',
+  ];
+
+  static const List<List<String>> subSectors = [
+    [
+      'تكنولوجيا المعلومات والحلول الرقمية',
+      'الخدمات اللوجستية وإدارة سلاسل الإمداد',
+      'الخدمات الاستشارية والمهنية',
+      'الرعاية الصحية المتخصصة',
+      'خدمات التعهيد وإسناد الأعمال',
+    ],
+    [
+      'التطوير العقاري',
+      'المقاولات والبنية التحتية',
+      'الصناعات المغذية ومواد البناء',
+    ],
+    [
+      'الصناعات الغذائية والحاصلات الزراعية',
+      'الصناعات الهندسية والمعدنية',
+      'الغزل والنسيج والملابس الجاهزة',
+      'الصناعات الكيماوية والبلاستيكية',
+      'الصناعات الدوائية والمستحضرات',
+    ],
+    [
+      'قطاع التجارة والتجزئة',
+      'قطاع السياحة والضيافة',
+    ],
+  ];
+
+  Widget buildTile({
+    required String name,
+    required Color color,
+    required Color textColor,
+    required Color borderColor,
+    required double fontSize,
+    VoidCallback? onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 70,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          color: color,
+          border: Border(bottom: BorderSide(color: borderColor)),
+        ),
+        child: Text(
+          name,
+          textAlign: TextAlign.right,
+          style: TextStyle(
+            color: textColor,
+            fontSize: fontSize,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget buildAnimated(bool open, Widget child) {
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+      alignment: Alignment.topCenter,
+      child: open
+          ? child
+          : const SizedBox(width: double.infinity, height: 0),
+    );
+  }
+
+  Widget buildSubs(int sector) {
+    return Column(
+      children: subSectors[sector]
+          .map(
+            (name) => buildTile(
+              name: name,
+              color: marineBlue,
+              textColor: Colors.white,
+              borderColor: const Color(0xFF3A7CA8),
+              fontSize: 16,
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Widget> items = [];
+    for (int s = 0; s < sectors.length; s++) {
+      items.add(
+        buildTile(
+          name: sectors[s],
+          color: Colors.white,
+          textColor: accentBlue,
+          borderColor: const Color(0xFFE0E6F0),
+          fontSize: 18,
+          onTap: () => setState(() {
+            openSector = (openSector == s) ? -1 : s;
+          }),
+        ),
+      );
+      items.add(buildAnimated(openSector == s, buildSubs(s)));
+    }
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: 16, bottom: 110),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: Text(
+                'الشركات',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            ...items,
+          ],
+        ),
+      ),
+    );
   }
 }
