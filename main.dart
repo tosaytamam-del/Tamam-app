@@ -104,11 +104,11 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  int selectedIndex = 3;
+  int selectedIndex = 4;
   int selectedFilter = 0;
 
   // عناوين الصفحات بالعربي
-  final List<String> titles = ['الحساب', 'تمام باي', 'السجل', 'الرئيسية'];
+    final List<String> titles = ['الحساب', 'تمام باي', 'السجل', 'الشركات', 'الرئيسية'];
 
   final List<String> circleLabels = [
     'الخدمات الحرفية والمهنية العامة',
@@ -755,8 +755,28 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
+    Widget buildCompanies() {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'الشركات',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
     PreferredSizeWidget buildAppBar() {
-    if (selectedIndex == 3) {
+    if (selectedIndex == 4) {
       return AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -788,11 +808,12 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
-  Widget buildFloatingBar() {
+    Widget buildFloatingBar() {
     const List<IconData> icons = [
       Icons.person,
       Icons.account_balance_wallet,
       Icons.history,
+      Icons.business,
       Icons.home,
     ];
 
@@ -801,7 +822,7 @@ class _MainPageState extends State<MainPage> {
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
         child: Container(
           height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
             color: darkBlue,
             borderRadius: BorderRadius.circular(40),
@@ -814,14 +835,14 @@ class _MainPageState extends State<MainPage> {
             ],
           ),
           child: Row(
-            children: List.generate(4, (i) {
+            children: List.generate(5, (i) {
               final bool selected = selectedIndex == i;
               return Expanded(
                 child: GestureDetector(
                   onTap: () => setState(() => selectedIndex = i),
                   child: Container(
                     margin: const EdgeInsets.symmetric(
-                      horizontal: 2,
+                      horizontal: 1,
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
@@ -838,9 +859,11 @@ class _MainPageState extends State<MainPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          titles[i], // الأسماء بالعربي من نفس القايمة
+                          titles[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 9,
                             fontWeight:
                                 selected ? FontWeight.bold : FontWeight.normal,
                             color: selected ? Colors.white : Colors.white54,
@@ -858,7 +881,7 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
-  Widget buildBody() {
+    Widget buildBody() {
     switch (selectedIndex) {
       case 0:
         return buildAccount();
@@ -866,6 +889,8 @@ class _MainPageState extends State<MainPage> {
         return buildPay();
       case 2:
         return buildHistory();
+      case 3:
+        return buildCompanies();
       default:
         return buildHome();
     }
@@ -874,7 +899,7 @@ class _MainPageState extends State<MainPage> {
   @override
   Widget build(BuildContext context) {
     // الصفحات ٠ و١ و٢ ليها عنوان داخلي، فمفيش AppBar فوق
-    final bool hideAppBar = selectedIndex != 3;
+    final bool hideAppBar = selectedIndex != 4;
 
     return Directionality(
       textDirection: TextDirection.rtl,
