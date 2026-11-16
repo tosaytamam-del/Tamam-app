@@ -1560,6 +1560,63 @@ class _RadarPageState extends State<RadarPage> with TickerProviderStateMixin {
     );
   }
 
+    Widget buildAddressBox() {
+    return GestureDetector(
+      onTap: () {},
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: whiteAlpha(0.15),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: accentBlue,
+              ),
+              child: const Icon(
+                Icons.location_on,
+                color: Colors.white,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'عنوان الخدمة',
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    'القاهرة، مصر',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_left,
+              color: Colors.white54,
+              size: 24,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget buildSearchingBox() {
     return Container(
       width: double.infinity,
@@ -1686,9 +1743,11 @@ class _RadarPageState extends State<RadarPage> with TickerProviderStateMixin {
                     child: Column(
                       children: [
                         buildPathBox(),
+                                                const SizedBox(height: 12),
+                        buildAddressBox(),
                         const SizedBox(height: 12),
                         buildSearchingBox(),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 30),
                         Row(
                           children: [
                             buildCancelBox(),
