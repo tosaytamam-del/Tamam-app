@@ -119,6 +119,14 @@ class _MainPageState extends State<MainPage> {
     'القطاع الإبداعي والإعلامي والفني',
   ];
 
+    final List<IconData> circleIcons = [
+    Icons.handyman,
+    Icons.medical_services,
+    Icons.gavel,
+    Icons.architecture,
+    Icons.calculate,
+    Icons.palette,
+  ];
   Widget buildCircle(int index) {
     return Expanded(
       child: GestureDetector(
@@ -139,6 +147,7 @@ class _MainPageState extends State<MainPage> {
                 shape: BoxShape.circle,
                 color: whiteAlpha(0.85),
               ),
+              child: Icon(circleIcons[index], size: 38, color: darkBlue),
             ),
             const SizedBox(height: 8),
             Text(
@@ -1471,7 +1480,7 @@ class _RadarPageState extends State<RadarPage> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -1480,9 +1489,9 @@ class _RadarPageState extends State<RadarPage> with TickerProviderStateMixin {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // الجزء العلوي: ٧٥٪ للرادار
+            // الجزء العلوي: ٦٥٪ للرادار
             Expanded(
-              flex: 75,
+              flex: 65,
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -1531,39 +1540,146 @@ class _RadarPageState extends State<RadarPage> with TickerProviderStateMixin {
                 ],
               ),
             ),
-            // الجزء السفلي: ٢٥٪ للخانة البيضاوية
+            // الجزء السفلي: الخانة الزرقاء وتحتها خانتين
             Expanded(
-              flex: 25,
+              flex: 35,
               child: Container(
                 width: double.infinity,
                 color: darkBlue,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: SafeArea(
                   top: false,
-                  child: Container(
-                    width: double.infinity,
-                    height: 64,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: accentBlue,
-                      borderRadius: BorderRadius.circular(40),
-                      boxShadow: [
-                        BoxShadow(
-                          color: accentBlue.withValues(alpha: 0.45),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: accentBlue,
+                          borderRadius: BorderRadius.circular(40),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accentBlue.withValues(alpha: 0.45),
+                              blurRadius: 18,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: const Text(
-                      'جاري البحث الآن',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'جاري البحث الآن',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            AnimatedBuilder(
+                              animation: _pulseController,
+                              builder: (context, _) {
+                                final double t = _pulseController.value;
+                                return Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: List.generate(3, (i) {
+                                    final double phase = (t * 3 - i) % 3;
+                                    final double alpha =
+                                        phase < 1 ? 1.0 : 0.25;
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 1.5,
+                                      ),
+                                      child: Container(
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.white
+                                              .withValues(alpha: alpha),
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () => Navigator.pop(context),
+                              child: Container(
+                                height: 90,
+                                decoration: BoxDecoration(
+                                  color: whiteAlpha(0.15),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.close_rounded,
+                                      color: Color(0xFFE57373),
+                                      size: 28,
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      'إلغاء البحث',
+                                      style: TextStyle(
+                                        color: Color(0xFFE57373),
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {},
+                              child: Container(
+                                height: 90,
+                                decoration: BoxDecoration(
+                                  color: whiteAlpha(0.15),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.add_rounded,
+                                      color: Colors.white,
+                                      size: 28,
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      'إضافة خدمة أخرى',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -1574,7 +1690,6 @@ class _RadarPageState extends State<RadarPage> with TickerProviderStateMixin {
     );
   }
 }
-
 class RadarPainter extends CustomPainter {
   final double sweep; // من ٠ إلى ١ على مدار دورة كاملة
   final double pulse; // من ٠ إلى ١ على مدار نبضة كاملة
@@ -1954,6 +2069,63 @@ class _InfoPopupState extends State<InfoPopup>
           ),
         ),
       ),
+    );
+  }
+}
+class AnimatedDots extends StatefulWidget {
+  const AnimatedDots({super.key});
+
+  @override
+  State<AnimatedDots> createState() => _AnimatedDotsState();
+}
+
+class _AnimatedDotsState extends State<AnimatedDots>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(3, (i) {
+            // كل نقطة بتبدأ بعد اللي قبلها بتلت دورة
+            final double t = (_controller.value - i / 3) % 1.0;
+            final double opacity = t < 0.5 ? 0.25 + t * 1.5 : 1.0 - (t - 0.5) * 1.5;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1.5),
+              child: Opacity(
+                opacity: opacity.clamp(0.2, 1.0),
+                child: Container(
+                  width: 5,
+                  height: 5,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            );
+          }),
+        );
+      },
     );
   }
 }
