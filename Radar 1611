@@ -1680,7 +1680,7 @@ class _RadarPageState extends State<RadarPage> with TickerProviderStateMixin {
       ),
     );
   }
-
+}
 class RadarPainter extends CustomPainter {
   final double sweep; // من ٠ إلى ١ على مدار دورة كاملة
   final double pulse; // من ٠ إلى ١ على مدار نبضة كاملة
