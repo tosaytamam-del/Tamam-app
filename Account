@@ -3502,10 +3502,17 @@ class _TrackingScreenState extends State<TrackingScreen>
   }
 
   Widget buildStatusPill() {
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+  return Align(
+    alignment: Alignment.bottomCenter,
+    child: Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GestureDetector(
+        onTap: arrived
+            ? () => Navigator.pushReplacement(
+                  context,
+                  smoothRoute(const RatingScreen(techName: techName)),
+                )
+            : null,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
           decoration: BoxDecoration(
@@ -3513,7 +3520,7 @@ class _TrackingScreenState extends State<TrackingScreen>
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            arrived ? 'وصل الفني' : 'الفني في الطريق إليك',
+            arrived ? 'وصل الفني، اضغط للتقييم' : 'الفني في الطريق إليك',
             style: const TextStyle(
               color: Colors.white,
               fontSize: 14,
@@ -3522,8 +3529,9 @@ class _TrackingScreenState extends State<TrackingScreen>
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget stat(String value, String label) {
     return Expanded(
@@ -6039,6 +6047,297 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
                       color: lightBlue2,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+class RatingScreen extends StatefulWidget {
+  final String techName;
+
+  const RatingScreen({super.key, required this.techName});
+
+  @override
+  State<RatingScreen> createState() => _RatingScreenState();
+}
+
+class _RatingScreenState extends State<RatingScreen> {
+  int stars = 0;
+  final Set<String> tags = {};
+  final TextEditingController _comment = TextEditingController();
+
+  static const List<String> tagOptions = [
+    'ملتزم بالموعد',
+    'شغل نظيف',
+    'تعامل محترم',
+    'سعر مناسب',
+    'سرعة في الإنجاز',
+    'خبرة عالية',
+  ];
+
+  static const List<String> starLabels = [
+    'اضغط على النجوم للتقييم',
+    'سيئ جداً',
+    'سيئ',
+    'مقبول',
+    'جيد',
+    'ممتاز',
+  ];
+
+  @override
+  void dispose() {
+    _comment.dispose();
+    super.dispose();
+  }
+
+  void _goHome() {
+    Navigator.pushAndRemoveUntil(
+      context,
+      smoothRoute(const MainPage()),
+      (route) => false,
+    );
+  }
+
+  void _submit() {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: darkBlue,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          title: const Column(
+            children: [
+              Icon(Icons.check_circle,
+                  color: TamamHousePainter.green, size: 54),
+              SizedBox(height: 10),
+              Text(
+                'شكراً لك',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          content: const Text(
+            'تم إرسال تقييمك بنجاح',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            Center(
+              child: TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  _goHome();
+                },
+                child: const Text(
+                  'العودة للرئيسية',
+                  style: TextStyle(
+                    color: lightBlue2,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget tagChip(String label) {
+    final bool on = tags.contains(label);
+    return GestureDetector(
+      onTap: () => setState(() {
+        if (on) {
+          tags.remove(label);
+        } else {
+          tags.add(label);
+        }
+      }),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: on ? accentBlue : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: on ? accentBlue : Colors.white54,
+            width: 1.5,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: on ? FontWeight.bold : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool canSubmit = stars > 0;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'تقييم الخدمة',
+            style: TextStyle(color: Colors.white),
+          ),
+          centerTitle: true,
+          backgroundColor: darkBlue,
+          automaticallyImplyLeading: false,
+        ),
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: navyBackground,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const SizedBox(height: 6),
+                Container(
+                  width: 90,
+                  height: 90,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: midNavy,
+                  ),
+                  child: const Icon(Icons.person,
+                      size: 50, color: Colors.white70),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  widget.techName,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'كيف كانت تجربتك مع الفني؟',
+                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                ),
+                const SizedBox(height: 22),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (int i = 1; i <= 5; i++)
+                        GestureDetector(
+                          onTap: () => setState(() => stars = i),
+                          child: AnimatedScale(
+                            scale: i <= stars ? 1.1 : 1.0,
+                            duration: const Duration(milliseconds: 200),
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              child: Icon(
+                                i <= stars
+                                    ? Icons.star_rounded
+                                    : Icons.star_outline_rounded,
+                                size: 48,
+                                color: i <= stars
+                                    ? const Color(0xFFF5C451)
+                                    : Colors.white38,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  starLabels[stars],
+                  style: TextStyle(
+                    color: stars > 0
+                        ? const Color(0xFFF5C451)
+                        : Colors.white54,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [for (final String t in tagOptions) tagChip(t)],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: TextField(
+                    controller: _comment,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      hintText: 'اكتب تعليقك (اختياري)',
+                      border: InputBorder.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                GestureDetector(
+                  onTap: canSubmit ? _submit : null,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    height: 54,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: canSubmit
+                          ? TamamHousePainter.green
+                          : whiteAlpha(0.15),
+                      borderRadius: BorderRadius.circular(27),
+                    ),
+                    child: Text(
+                      'إرسال التقييم',
+                      style: TextStyle(
+                        color: canSubmit ? Colors.white : Colors.white54,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                GestureDetector(
+                  onTap: _goHome,
+                  child: const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Text(
+                      'تخطي',
+                      style: TextStyle(
+                        color: Colors.white54,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
