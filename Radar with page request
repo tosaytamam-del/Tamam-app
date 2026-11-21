@@ -2360,6 +2360,7 @@ class _RadarScreenState extends State<RadarScreen>
   late final AnimationController _sweepController;
   late final AnimationController _pulseController;
   late final AnimationController _foundController;
+    late final AnimationController _approachController;
   final Stopwatch _clock = Stopwatch()..start();
   double _lastSweep = 0;
   bool found = false;
@@ -2382,7 +2383,11 @@ Timer? _waitTimer;
       vsync: this,
       duration: const Duration(milliseconds: 700),
     );
-    _sweepController.addListener(_checkFound);
+        _approachController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 6),
+    );
+_sweepController.addListener(_checkFound);
   }
 
   // لما الخط يعدي على الفني المختار (بعد ٥ ثواني بحث) الرادار يتجمد
@@ -2416,14 +2421,16 @@ Timer? _waitTimer;
         setState(() => waitSeconds--);
         if (waitSeconds == 52) {
           t.cancel();
-          setState(() => requestState = RequestState.accepted);
+                    setState(() => requestState = RequestState.accepted);
+          _approachController.forward();
         }
       });
     });
   }
 
-    void _cancelRequest() {
+      void _cancelRequest() {
     _waitTimer?.cancel();
+    _approachController.reset();
     setState(() => requestState = RequestState.idle);
   }
 
@@ -2508,21 +2515,25 @@ Timer? _waitTimer;
     );
   }
 
-  Widget buildRadar() {
+    Widget buildRadar() {
     return Stack(
       children: [
         Positioned.fill(
           child: RepaintBoundary(
             child: AnimatedBuilder(
-              animation: Listenable.merge(
-                [_sweepController, _pulseController, _foundController],
-              ),
+              animation: Listenable.merge([
+                _sweepController,
+                _pulseController,
+                _foundController,
+                _approachController,
+              ]),
               builder: (context, _) {
                 return CustomPaint(
                   painter: RadarPainterV2(
                     sweep: _sweepController.value,
                     pulse: _pulseController.value,
                     found: _foundController.value,
+                    approach: _approachController.value,
                   ),
                 );
               },
@@ -2988,14 +2999,16 @@ Timer? _waitTimer;
   }
 }
 class RadarPainterV2 extends CustomPainter {
-  final double sweep; // من ٠ إلى ١
+    final double sweep; // من ٠ إلى ١
   final double pulse; // من ٠ إلى ١
   final double found; // ٠ = بحث، ١ = لقينا فني
+  final double approach; // ٠ = مكانه الأصلي، ١ = قريب من المركز
 
   RadarPainterV2({
     required this.sweep,
     required this.pulse,
     required this.found,
+    this.approach = 0,
   });
 
   static const Color gold = Color(0xFFF5C451);
@@ -3158,7 +3171,9 @@ class RadarPainterV2 extends CustomPainter {
     for (int i = 0; i < blips.length; i++) {
       final List<double> b = blips[i];
       final double angle = b[0] * math.pi / 180;
-      final double dist = b[1] * radius;
+              final double dist = (i == 0)
+          ? b[1] * radius * (1 - 0.8 * approach)
+          : b[1] * radius;
       final Offset p =
           center + Offset(math.cos(angle), math.sin(angle)) * dist;
 
@@ -3223,8 +3238,11 @@ class RadarPainterV2 extends CustomPainter {
     canvas.drawPath(head, _fill(gold.withValues(alpha: 0.9 * found)));
   }
 
-  @override
+    @override
   bool shouldRepaint(covariant RadarPainterV2 old) {
-    return old.sweep != sweep || old.pulse != pulse || old.found != found;
+    return old.sweep != sweep ||
+        old.pulse != pulse ||
+        old.found != found ||
+        old.approach != approach;
   }
 }
