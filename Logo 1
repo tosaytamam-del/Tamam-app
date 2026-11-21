@@ -199,7 +199,7 @@ class _MainPageState extends State<MainPage> {
           const Text(
   'تمام',
   style: TextStyle(
-    color: lightBlue2,
+    color: TamamHousePainter.green,   // بدل lightBlue2
     fontSize: 40,
     fontWeight: FontWeight.bold,
   ),
@@ -797,15 +797,33 @@ class _MainPageState extends State<MainPage> {
       backgroundColor: Colors.white,
       elevation: 0,
       automaticallyImplyLeading: false,
-      title: Row(
+      title: const Row(
         children: [
-          const TamamBrandLogo(width: 38, showText: false),
-          const SizedBox(width: 8),
-          const Text(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TamamBrandLogo(width: 30, showText: false),
+              SizedBox(height: 1),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  'Tamam',
+                  style: TextStyle(
+                    color: TamamHousePainter.navy,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(width: 8),
+          Text(
             'تمام',
             style: TextStyle(
-              color: darkBlue,
-              fontSize: 24,
+              color: TamamHousePainter.green,
+              fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -823,7 +841,6 @@ class _MainPageState extends State<MainPage> {
     backgroundColor: darkBlue,
   );
 }
-
     Widget buildFloatingBar() {
     const List<IconData> icons = [
       Icons.person,
