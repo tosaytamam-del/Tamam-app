@@ -1333,7 +1333,7 @@ class SectorPage extends StatefulWidget {
 
   @override
 State<SectorPage> createState() => SectorPageState();
-
+}
 class SectorPageState extends State<SectorPage> {
   int openSector = -1;
   int openSub = -1;
