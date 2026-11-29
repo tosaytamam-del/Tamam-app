@@ -130,6 +130,14 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   int selectedIndex = 4;
   int selectedFilter = 0;
+  final TextEditingController _searchCtrl = TextEditingController();
+String query = '';
+
+@override
+void dispose() {
+  _searchCtrl.dispose();
+  super.dispose();
+}
 
   // عناوين الصفحات بالعربي
     final List<String> titles = ['الحساب', 'تمام باي', 'السجل', 'الشركات', 'الرئيسية'];
@@ -188,6 +196,98 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
+  
+void _openHit(SearchHit h) {
+  FocusScope.of(context).unfocus();
+  if (h.key == '0-0-0') {
+    // المقاول العام: يفتح الرادار
+    Navigator.push(context, smoothRoute(const RadarScreen()));
+  } else {
+    // باقي النتائج: يفتح صفحة القطاع الحرفي
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SectorPage(title: circleLabels[0]),
+      ),
+    );
+  }
+}
+
+Widget buildSearchResults() {
+  final List<SearchHit> hits = searchServices(query);
+
+  if (hits.isEmpty) {
+    return const Padding(
+      padding: EdgeInsets.only(top: 50),
+      child: Center(
+        child: Text(
+          'لا توجد نتائج',
+          style: TextStyle(color: Colors.white70, fontSize: 15),
+        ),
+      ),
+    );
+  }
+
+  return Column(
+    children: [
+      for (final SearchHit h in hits)
+        GestureDetector(
+          onTap: () => _openHit(h),
+          child: Container(
+            width: double.infinity,
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: whiteAlpha(0.15),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: accentBlue,
+                  ),
+                  child: const Icon(Icons.handyman,
+                      color: Colors.white, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        h.name,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        h.path,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white60,
+                          fontSize: 11,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_left, color: Colors.white54),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+}
 
   Widget buildHome() {
     return SingleChildScrollView(
@@ -218,14 +318,16 @@ class _MainPageState extends State<MainPage> {
                 children: [
                   const Icon(Icons.search),
                   const SizedBox(width: 8),
-                  const Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: 'أي خدمة تحتاج؟',
-                        border: InputBorder.none,
-                      ),
-                    ),
-                  ),
+                  Expanded(
+  child: TextField(
+    controller: _searchCtrl,
+    onChanged: (v) => setState(() => query = v),
+    decoration: const InputDecoration(
+      hintText: 'أي خدمة تحتاج؟',
+      border: InputBorder.none,
+    ),
+  ),
+),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -250,24 +352,27 @@ class _MainPageState extends State<MainPage> {
               ),
             ),
           ),
-          const SizedBox(height: 28),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              buildCircle(0),
-              buildCircle(1),
-              buildCircle(2),
-            ],
-          ),
-          const SizedBox(height: 24),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              buildCircle(3),
-              buildCircle(4),
-              buildCircle(5),
-            ],
-          ),
+                    const SizedBox(height: 28),
+          if (query.trim().isEmpty) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                buildCircle(0),
+                buildCircle(1),
+                buildCircle(2),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                buildCircle(3),
+                buildCircle(4),
+                buildCircle(5),
+              ],
+            ),
+          ] else
+            buildSearchResults(),
         ],
       ),
     );
@@ -793,7 +898,10 @@ if (false)
                         ValueListenableBuilder<List<WalletTx>>(
               valueListenable: walletTxs,
               builder: (context, list, _) {
-                final List<WalletTx> recent = list.take(3).toList();
+                final List<WalletTx> recent = list
+    .where((t) => !(t.kind == 'service' && t.pay == 'cash'))
+    .take(3)
+    .toList();
                 return Column(
                   children: [
                     for (final WalletTx t in recent) txRow(t),
@@ -878,129 +986,184 @@ if (false)
   }
 
   Widget buildHistory() {
-    Widget filterChip(String label, int index) {
-      final bool selected = selectedFilter == index;
-      return GestureDetector(
-        onTap: () => setState(() => selectedFilter = index),
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 22),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: selected ? accentBlue : Colors.transparent,
-            border: Border.all(
-              color: selected ? accentBlue : Colors.white54,
-              width: 1.5,
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-            ),
-          ),
-        ),
-      );
-    }
-
-    Widget historyItem(String amount, Color amountColor) {
-      return Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+  Widget filterChip(String label, int index) {
+    final bool selected = selectedFilter == index;
+    return GestureDetector(
+      onTap: () => setState(() => selectedFilter = index),
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(20),
+          color: selected ? accentBlue : Colors.transparent,
+          border: Border.all(
+            color: selected ? accentBlue : Colors.white54,
+            width: 1.5,
+          ),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: accentBlue,
-              ),
-              child: const Icon(Icons.bolt, color: Colors.white),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'الخدمات الكهربائية (الكهرباء المنزلية والتجارية)',
-                    style: TextStyle(
-                      color: darkBlue,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    '1:41 ص',
-                    style: TextStyle(color: Colors.black54, fontSize: 12),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              amount,
-              style: TextStyle(
-                color: amountColor,
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'السجل',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                filterChip('الكل', 0),
-                const SizedBox(width: 10),
-                filterChip('خدمة ١', 1),
-                const SizedBox(width: 10),
-                filterChip('خدمة ٢', 2),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Text(
-              toArabicDigits('14 نوفمبر 2026'),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            historyItem('دفع نقدا', darkBlue),
-            historyItem('+50 ج.م.', Colors.green),
-          ],
+        child: Text(
+          label,
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+          ),
         ),
       ),
     );
   }
+
+  Widget item(WalletTx t) {
+    final bool service = t.kind == 'service';
+    final bool incoming = t.amount >= 0;
+    final Color amountColor =
+        incoming ? Colors.green : const Color(0xFFD32F2F);
+    final IconData icon = service
+        ? Icons.handyman
+        : (incoming ? Icons.add : Icons.arrow_upward);
+    final String sub =
+        service && t.tech != null ? '${t.tech} · ${t.time}' : t.time;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: service
+                  ? accentBlue
+                  : (incoming ? accentBlue : const Color(0xFFE57373)),
+            ),
+            child: Icon(icon, color: Colors.white),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.title,
+                  style: const TextStyle(
+                    color: darkBlue,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  sub,
+                  style: const TextStyle(color: Colors.black54, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${incoming ? '+' : '-'}${formatMoney(t.amount.abs())}',
+                style: TextStyle(
+                  color: amountColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (service)
+  Text(
+    t.pay == 'cash' ? 'دفع نقداً' : 'من المحفظة',
+    style: const TextStyle(color: Colors.black45, fontSize: 11),
+  ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  return SafeArea(
+    child: ValueListenableBuilder<List<WalletTx>>(
+      valueListenable: walletTxs,
+      builder: (context, all, _) {
+        final List<WalletTx> shown = all.where((t) {
+  if (selectedFilter == 1) return t.kind == 'service';
+  if (selectedFilter == 2) return t.kind != 'service' || t.pay == 'wallet';
+  return true;
+}).toList();
+
+        final List<Widget> children = [];
+        String lastDate = '';
+        for (final WalletTx t in shown) {
+          final String d = dateLabel(t.date);
+          if (d != lastDate) {
+            children.add(Padding(
+              padding: const EdgeInsets.only(bottom: 12, top: 6),
+              child: Text(
+                d,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ));
+            lastDate = d;
+          }
+          children.add(item(t));
+        }
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'السجل',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  filterChip('الكل', 0),
+                  const SizedBox(width: 10),
+                  filterChip('الخدمات', 1),
+                  const SizedBox(width: 10),
+                  filterChip('المحفظة', 2),
+                ],
+              ),
+              const SizedBox(height: 22),
+              if (shown.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 60),
+                  child: Center(
+                    child: Text(
+                      'لا توجد عمليات بعد',
+                      style: TextStyle(color: Colors.white70, fontSize: 15),
+                    ),
+                  ),
+                ),
+              ...children,
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
       Widget buildCompanies() {
     return const CompaniesView();
   }
@@ -1169,10 +1332,9 @@ class SectorPage extends StatefulWidget {
   const SectorPage({super.key, required this.title});
 
   @override
-  State<SectorPage> createState() => _SectorPageState();
+State<SectorPage> createState() => SectorPageState();
 }
-
-class _SectorPageState extends State<SectorPage> {
+class SectorPageState extends State<SectorPage> {
   int openSector = -1;
   int openSub = -1;
   // مفتاح العنصر الثالث المفتوح بالشكل 'قطاع-فرعي-ثالث' أو فاضي
@@ -3508,6 +3670,15 @@ String nowLabel() {
   return arDigits('$h:$m ${n.hour < 12 ? 'ص' : 'م'}');
 }
 
+
+String dateLabel(DateTime d) {
+  const months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+  return arDigits('${d.day} ${months[d.month - 1]} ${d.year}');
+}
+
 class ChatMessage {
   final String text;
   final bool mine;
@@ -3530,6 +3701,7 @@ class _TrackingScreenState extends State<TrackingScreen>
   late final AnimationController _moveController;
   late final AnimationController _pulseController;
   bool arrived = false;
+    
 
   static const String techName = 'م. أحمد سيد';
   static const int totalMinutes = 6;
@@ -3553,8 +3725,8 @@ class _TrackingScreenState extends State<TrackingScreen>
       duration: const Duration(seconds: 30),
     )..addStatusListener((status) {
         if (status == AnimationStatus.completed && mounted) {
-          setState(() => arrived = true);
-        }
+  setState(() => arrived = true);
+}
       });
     _moveController.forward();
   }
@@ -3654,7 +3826,7 @@ class _TrackingScreenState extends State<TrackingScreen>
         onTap: arrived
             ? () => Navigator.pushReplacement(
                   context,
-                  smoothRoute(const RatingScreen(techName: techName)),
+                  smoothRoute(const InvoiceScreen(techName: techName)),
                 )
             : null,
         child: Container(
@@ -4963,14 +5135,17 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                     style: TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    '10,000.50 ج.م.',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                  ValueListenableBuilder<double>(
+  valueListenable: walletBalance,
+  builder: (context, v, _) => Text(
+    formatMoney(v),
+    style: const TextStyle(
+      color: Colors.white,
+      fontSize: 26,
+      fontWeight: FontWeight.bold,
+    ),
+  ),
+),
                   if (on) ...[
                     const SizedBox(height: 8),
                     const Text(
@@ -6502,7 +6677,20 @@ class WalletTx {
   final String title;
   final double amount;
   final String time;
-  const WalletTx(this.title, this.amount, this.time);
+  final String? tech;
+  final String kind; // 'wallet' أو 'service'
+  final String pay; // 'wallet' أو 'cash'
+  final DateTime date;
+
+  WalletTx(
+    this.title,
+    this.amount,
+    this.time, {
+    this.tech,
+    this.kind = 'wallet',
+    this.pay = 'wallet',
+    DateTime? date,
+  }) : date = date ?? DateTime.now();
 }
 
 final ValueNotifier<List<WalletTx>> walletTxs =
@@ -7529,10 +7717,11 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
             valueListenable: walletTxs,
             builder: (context, all, _) {
               final List<WalletTx> shown = all.where((t) {
-                if (filter == 1) return t.amount >= 0;
-                if (filter == 2) return t.amount < 0;
-                return true;
-              }).toList();
+  if (t.kind == 'service' && t.pay == 'cash') return false;
+  if (filter == 1) return t.amount >= 0;
+  if (filter == 2) return t.amount < 0;
+  return true;
+}).toList();
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -7573,4 +7762,317 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
       ),
     );
   }
+}
+// ============================================================
+// فاتورة الخدمة
+// ============================================================
+class InvoiceScreen extends StatefulWidget {
+  final String techName;
+
+  const InvoiceScreen({super.key, required this.techName});
+
+  @override
+  State<InvoiceScreen> createState() => _InvoiceScreenState();
+}
+
+class _InvoiceScreenState extends State<InvoiceScreen> {
+  static const double price = 340;
+  static const String serviceName = 'المقاول العام ومقاول البناء';
+
+  String method = 'wallet';
+  bool loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // لو الرصيد مش كفاية نبدأ بالدفع نقداً
+    if (walletBalance.value < price) method = 'cash';
+  }
+
+  bool get enough => walletBalance.value >= price;
+  bool get canPay => !loading && (method == 'cash' || enough);
+
+  void _pay() {
+    if (!canPay) return;
+    setState(() => loading = true);
+
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (!mounted) return;
+      if (method == 'wallet') walletBalance.value -= price;
+      walletTxs.value = [
+        WalletTx(
+          serviceName,
+          -price,
+          nowLabel(),
+          tech: widget.techName,
+          kind: 'service',
+          pay: method,
+        ),
+        ...walletTxs.value,
+      ];
+      Navigator.pushReplacement(
+        context,
+        smoothRoute(RatingScreen(techName: widget.techName)),
+      );
+    });
+  }
+
+  Widget line(String label, String value, {bool bold = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: const TextStyle(color: Colors.black54, fontSize: 14),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                color: darkBlue,
+                fontSize: bold ? 18 : 14,
+                fontWeight: bold ? FontWeight.bold : FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget methodRow({
+    required String id,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    bool disabled = false,
+  }) {
+    final bool on = method == id;
+    return GestureDetector(
+      onTap: disabled || loading ? null : () => setState(() => method = id),
+      child: Opacity(
+        opacity: disabled ? 0.5 : 1,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: whiteAlpha(on ? 0.2 : 0.12),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: on ? TamamHousePainter.green : Colors.transparent,
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: accentBlue,
+                ),
+                child: Icon(icon, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: disabled
+                            ? const Color(0xFFE57373)
+                            : Colors.white60,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (on)
+                const Icon(Icons.check_circle, color: TamamHousePainter.green),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'فاتورة الخدمة',
+            style: TextStyle(color: Colors.white),
+          ),
+          centerTitle: true,
+          backgroundColor: darkBlue,
+          automaticallyImplyLeading: false,
+        ),
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: navyBackground,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Column(
+                    children: [
+                      line('الخدمة', serviceName),
+                      line('الفني', widget.techName),
+                      line('التاريخ', dateLabel(DateTime.now())),
+                      const Divider(height: 22),
+                      line('الإجمالي', formatMoney(price), bold: true),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 26),
+                const Text(
+                  'طريقة الدفع',
+                  style: TextStyle(
+                    color: lightBlue2,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ValueListenableBuilder<double>(
+                  valueListenable: walletBalance,
+                  builder: (context, bal, _) {
+                    final bool ok = bal >= price;
+                    return methodRow(
+                      id: 'wallet',
+                      icon: Icons.account_balance_wallet,
+                      title: 'محفظة تمام',
+                      subtitle: ok
+                          ? 'الرصيد: ${formatMoney(bal)}'
+                          : 'الرصيد غير كافٍ (${formatMoney(bal)})',
+                      disabled: !ok,
+                    );
+                  },
+                ),
+                methodRow(
+                  id: 'cash',
+                  icon: Icons.payments,
+                  title: 'الدفع نقداً',
+                  subtitle: 'ادفع للفني الآن',
+                ),
+                const SizedBox(height: 18),
+                GestureDetector(
+                  onTap: canPay ? _pay : null,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    height: 54,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color:
+                          canPay ? TamamHousePainter.green : whiteAlpha(0.15),
+                      borderRadius: BorderRadius.circular(27),
+                    ),
+                    child: loading
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 3,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            'تأكيد الدفع',
+                            style: TextStyle(
+                              color: canPay ? Colors.white : Colors.white54,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+// ============================================================
+// البحث في الخدمات
+// ============================================================
+class SearchHit {
+  final String name; // اسم الخدمة
+  final String path; // المسار: القطاع - الفرع
+  final String key; // مثل '0-0-0' (قطاع-فرعي-ثالث) أو '1-0-0-2' للمستوى الرابع
+
+  const SearchHit(this.name, this.path, this.key);
+}
+
+// توحيد الحروف العربية عشان البحث ما يتأثرش بالهمزات والتشكيل
+String normalizeAr(String input) {
+  return input
+      .replaceAll(RegExp(r'[\u064B-\u0652\u0640]'), '')
+      .replaceAll(RegExp(r'[أإآ]'), 'ا')
+      .replaceAll('ة', 'ه')
+      .replaceAll('ى', 'ي')
+      .toLowerCase()
+      .trim();
+}
+
+List<SearchHit> searchServices(String query) {
+  final String q = normalizeAr(query);
+  if (q.isEmpty) return [];
+
+  final List<SearchHit> hits = [];
+
+  for (int s = 0; s < SectorPageState.craftSectors.length; s++) {
+    for (int i = 0; i < SectorPageState.subLevel[s].length; i++) {
+      final List<String> thirds = SectorPageState.thirdLevel[s][i];
+      final String path =
+          '${SectorPageState.craftSectors[s]} - ${SectorPageState.subLevel[s][i]}';
+
+      for (int t = 0; t < thirds.length; t++) {
+        final String key = '$s-$i-$t';
+
+        if (normalizeAr(thirds[t]).contains(q)) {
+          hits.add(SearchHit(thirds[t], path, key));
+        }
+
+        final List<String>? fourths = SectorPageState.fourthLevel[key];
+        if (fourths != null) {
+          for (int f = 0; f < fourths.length; f++) {
+            if (normalizeAr(fourths[f]).contains(q)) {
+              hits.add(SearchHit(fourths[f], '$path - ${thirds[t]}', '$key-$f'));
+            }
+          }
+        }
+      }
+    }
+  }
+  return hits;
 }
